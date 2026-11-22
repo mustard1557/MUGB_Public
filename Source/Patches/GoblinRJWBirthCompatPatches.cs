@@ -33,7 +33,7 @@ namespace MUGB.Patches
         [산자수]
         고블린 아비로 새 임신이 성립할 때 MUGB 산자수와 출산 배율을 적용합니다.
         월경 모드가 나중에 별도 수정란을 추가하는 경우에는 그 이란성 아기도 허용하되,
-        MUGB 종족 확률과 외형 규칙으로 교체합니다. 임신 기간 가속은 이 경로에 넣지 않습니다.
+        MUGB 종족 확률과 외형 규칙으로 교체합니다. 새 인간형 임신의 기간은 생성 시 한 번 설정합니다.
 
         [기존 세이브]
         전부 새 수태부터 적용됩니다. 이미 태어난 폰의 종족은 사후에 바꿀 수 없으므로 그대로 남습니다.
@@ -53,6 +53,10 @@ namespace MUGB.Patches
         private const string MultiplePregnancyTypeName = "RJW_Menstruation.Hediff_MultiplePregnancy";
 
         private static FieldInfo pregnancyFatherField;
+        private static FieldInfo pregnancyStartField;
+        private static FieldInfo pregnancyEndField;
+        private static Type humanlikePregnancyType;
+        private static Type multiplePregnancyType;
         private static bool warnedAboutBabiesField;
 
         public static void Patch(Harmony harmony)
@@ -114,6 +118,10 @@ namespace MUGB.Patches
             }
 
             pregnancyFatherField = AccessTools.Field(pregnancyType, "father");
+            pregnancyStartField = AccessTools.Field(pregnancyType, "p_start_tick");
+            pregnancyEndField = AccessTools.Field(pregnancyType, "p_end_tick");
+            humanlikePregnancyType = AccessTools.TypeByName("rjw.Hediff_HumanlikePregnancy");
+            multiplePregnancyType = AccessTools.TypeByName(MultiplePregnancyTypeName);
             MethodInfo initialize = FindSingleMethod(pregnancyType, "Initialize", parameterCount: 3);
             if (pregnancyFatherField == null || initialize == null)
             {
@@ -125,7 +133,12 @@ namespace MUGB.Patches
 
             harmony.Patch(
                 initialize,
+                prefix: new HarmonyMethod(typeof(GoblinRJWBirthCompat), nameof(RJWPregnancyInitializePrefix)),
                 postfix: new HarmonyMethod(typeof(GoblinRJWBirthCompat), nameof(RJWPregnancyInitializePostfix)));
+            if (pregnancyStartField?.FieldType != typeof(float) || pregnancyEndField?.FieldType != typeof(float))
+            {
+                Log.Warning("[MUGB] RJW pregnancy timer fields were not found in the expected shape; goblin pregnancy durations will remain unchanged in RJW pregnancies.");
+            }
         }
 
         // 이란성 쌍둥이로 두 번째 난자가 수정되면 Menstruation이 이미 만들어진 목록 뒤에
@@ -189,7 +202,19 @@ namespace MUGB.Patches
 
         // 매개변수를 하나도 받지 않고 인스턴스 필드만 읽습니다.
         // RJW가 인자 이름을 바꾸어도 이 패치는 그대로 동작합니다.
-        public static void RJWPregnancyInitializePostfix(object __instance)
+        public static void RJWPregnancyInitializePrefix(object __instance, out bool __state)
+        {
+            // Existing/load-time reinitializations already have a timer and must not be retimed.
+            __state = __instance != null
+                && ((humanlikePregnancyType?.IsInstanceOfType(__instance) ?? false)
+                    || (multiplePregnancyType?.IsInstanceOfType(__instance) ?? false))
+                && pregnancyStartField?.FieldType == typeof(float)
+                && pregnancyEndField?.FieldType == typeof(float)
+                && (float)pregnancyStartField.GetValue(__instance) == 0f
+                && (float)pregnancyEndField.GetValue(__instance) == 0f;
+        }
+
+        public static void RJWPregnancyInitializePostfix(object __instance, bool __state)
         {
             try
             {
@@ -210,6 +235,13 @@ namespace MUGB.Patches
                 if (RebuildInitialLitter(babies, mother, father))
                 {
                     ClearEnzygoticSiblings(__instance);
+                    if (__state)
+                    {
+                        // RJW persists both dates; its normal Tick and Menstruation UI use them directly.
+                        float start = (float)pregnancyStartField.GetValue(__instance);
+                        pregnancyEndField.SetValue(__instance,
+                            start + GoblinPregnancyDurationUtility.CurrentDays * GenDate.TicksPerDay);
+                    }
                 }
             }
             catch (Exception e)

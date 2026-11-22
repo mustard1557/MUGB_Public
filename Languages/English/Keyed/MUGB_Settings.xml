@@ -136,6 +136,11 @@
   <MUGB_DisableToxicPheromonesCheatLabel>Disable goblin toxic pheromones</MUGB_DisableToxicPheromonesCheatLabel>
   <MUGB_DisableToxicPheromonesCheatDesc>Disables goblin toxic pheromones. Non-goblins are unaffected and performance improves very slightly. Relic staves are the intended solution.</MUGB_DisableToxicPheromonesCheatDesc>
   <MUGB_SettingsReproductionHeader>Reproduction</MUGB_SettingsReproductionHeader>
+  <MUGB_SettingsGoblinPregnancyDaysLabel>Goblin pregnancy duration: {0} days</MUGB_SettingsGoblinPregnancyDaysLabel>
+  <MUGB_SettingsGoblinPregnancyDaysDesc>Applies to new goblin pregnancies, including RJW and Menstruation. Existing pregnancies keep their duration. Default: 3.75 days; vanilla human baseline: 18 days. Labor is unchanged.</MUGB_SettingsGoblinPregnancyDaysDesc>
+  <MUGB_GoblinPregnancyPlanLabel>goblin litter x{0}</MUGB_GoblinPregnancyPlanLabel>
+  <MUGB_GoblinPregnancyPlanDesc>This pregnancy carries a predetermined goblin litter. Expected offspring: {0}. Expected pregnancy duration: about {1} days.</MUGB_GoblinPregnancyPlanDesc>
+  <MUGB_GoblinPregnancyPlanLegacyDesc>This pregnancy carries a predetermined goblin litter. Expected offspring: {0}. This existing pregnancy keeps its previous timing.</MUGB_GoblinPregnancyPlanLegacyDesc>
   <MUGB_SettingsGoblinLitterSizeLabel>Goblin litter size: {0}%</MUGB_SettingsGoblinLitterSizeLabel>
   <MUGB_SettingsGoblinLitterSizeExpected>Expected litter - Thin father: {0}, Hob father: {1}</MUGB_SettingsGoblinLitterSizeExpected>
   <MUGB_SettingsGoblinLitterSizeRange>{0}-{1}</MUGB_SettingsGoblinLitterSizeRange>

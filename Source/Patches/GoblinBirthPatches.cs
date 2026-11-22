@@ -1497,9 +1497,9 @@ namespace MUGB.Patches
 
     public class HediffComp_MUGBGoblinPregnancyPlan : HediffComp
     {
-        private const float TargetPregnancyDays = 3.75f;
-        private const float VanillaHumanPregnancyDays = 18f;
-        private const float ExtraSeverityPerTick = ((1f / TargetPregnancyDays) - (1f / VanillaHumanPregnancyDays)) / 60000f;
+        private float pregnancyDays = GoblinPregnancyDurationUtility.DefaultDays;
+        private float extraSeverityPerTick = GoblinPregnancyDurationUtility.DefaultExtraSeverityPerTick;
+        private bool durationCaptured;
 
         private List<int> plannedResults;
         private int nextResultIndex;
@@ -1513,6 +1513,7 @@ namespace MUGB.Patches
         public bool UsesPregeneratedBabies => usesPregeneratedBabies;
         public bool HasUnbornResult => plannedResults != null && nextResultIndex < plannedResults.Count;
         public int PlannedCount => plannedResults?.Count ?? 0;
+        public float PregnancyDays => pregnancyDays;
 
         public bool BirthStrainApplied
         {
@@ -1528,7 +1529,7 @@ namespace MUGB.Patches
                 {
                     return null;
                 }
-                return $"goblin litter x{plannedResults.Count}";
+                return "MUGB_GoblinPregnancyPlanLabel".Translate(plannedResults.Count);
             }
         }
 
@@ -1540,7 +1541,10 @@ namespace MUGB.Patches
                 {
                     return null;
                 }
-                return $"\n\nMUGB: This pregnancy carries a predetermined goblin litter. Expected offspring: {plannedResults.Count}. Expected duration: about {TargetPregnancyDays:0.##} days.";
+                return durationCaptured
+                    ? "\n\n" + "MUGB_GoblinPregnancyPlanDesc".Translate(plannedResults.Count,
+                        pregnancyDays.ToString("0.##", System.Globalization.CultureInfo.InvariantCulture))
+                    : "\n\n" + "MUGB_GoblinPregnancyPlanLegacyDesc".Translate(plannedResults.Count);
             }
         }
 
@@ -1549,7 +1553,17 @@ namespace MUGB.Patches
             base.CompPostTick(ref severityAdjustment);
             if (initialized && parent?.def?.defName == "PregnantHuman")
             {
-                severityAdjustment += ExtraSeverityPerTick;
+                severityAdjustment += extraSeverityPerTick;
+            }
+        }
+
+        public override void CompPostTickInterval(ref float severityAdjustment, int delta)
+        {
+            base.CompPostTickInterval(ref severityAdjustment, delta);
+            // Old pregnancies did not override this callback. Preserve their existing behavior.
+            if (durationCaptured && initialized && parent?.def?.defName == "PregnantHuman")
+            {
+                severityAdjustment += extraSeverityPerTick * delta;
             }
         }
 
@@ -1574,6 +1588,9 @@ namespace MUGB.Patches
             }
 
             hobgoblinFather = fatherIsHobgoblin;
+            pregnancyDays = GoblinPregnancyDurationUtility.CurrentDays;
+            extraSeverityPerTick = GoblinPregnancyDurationUtility.ExtraSeverityPerTick(pregnancyDays);
+            durationCaptured = true;
             int count = GoblinLitterSizeUtility.RollGoblinLitterCount(hobgoblinFather, mother);
             plannedResults = new List<int>(count);
             for (int i = 0; i < count; i++)
@@ -1636,6 +1653,14 @@ namespace MUGB.Patches
             Scribe_Values.Look(ref initialized, "initialized");
             Scribe_Values.Look(ref usesPregeneratedBabies, "usesPregeneratedBabies");
             Scribe_Values.Look(ref birthStrainApplied, "birthStrainApplied");
+            // Preserve both legacy tick paths when the optional duration snapshot is absent.
+            Scribe_Values.Look(ref pregnancyDays, "mugbPregnancyDays", GoblinPregnancyDurationUtility.DefaultDays);
+            Scribe_Values.Look(ref durationCaptured, "mugbDurationCaptured", false);
+            if (Scribe.mode == LoadSaveMode.PostLoadInit)
+            {
+                pregnancyDays = GoblinPregnancyDurationUtility.NormalizeDays(pregnancyDays);
+                extraSeverityPerTick = GoblinPregnancyDurationUtility.ExtraSeverityPerTick(pregnancyDays);
+            }
             if (Scribe.mode == LoadSaveMode.PostLoadInit && plannedResults == null)
             {
                 plannedResults = new List<int>();
@@ -1673,6 +1698,9 @@ namespace MUGB.Patches
             target.initialized = initialized;
             target.usesPregeneratedBabies = usesPregeneratedBabies;
             target.birthStrainApplied = birthStrainApplied;
+            target.pregnancyDays = pregnancyDays;
+            target.extraSeverityPerTick = extraSeverityPerTick;
+            target.durationCaptured = durationCaptured;
             ApplyPregnancyDrain(Pawn);
         }
 

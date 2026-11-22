@@ -30,6 +30,7 @@
     <li IfModActive="Ludeon.RimWorld.Anomaly">Compatibility/Anomaly</li>
     <li IfModActive="Ludeon.RimWorld.Odyssey">Compatibility/Odyssey</li>
     <li IfModActive="DankPyon.Medieval.Overhaul">Compatibility/MedievalOverhaul</li>
-    <!-- Sized Apparel compatibility is enabled after those mods ship a 1.7 assembly. -->
+    <li IfModActive="OTYOTY.SizedApparel">Compatibility/SizedApparel1</li>
+    <!-- Sized Apparel 2 compatibility is enabled after that mod ships a 1.7 assembly. -->
   </v1.7>
 </loadFolders>

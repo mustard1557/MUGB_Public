@@ -136,6 +136,11 @@
   <MUGB_DisableToxicPheromonesCheatLabel>고블린 유독성 페르몬 비활성화</MUGB_DisableToxicPheromonesCheatLabel>
   <MUGB_DisableToxicPheromonesCheatDesc>고블린의 유독성 페르몬 기능을 끕니다. 비고블린이 고블린 유독성 페르몬의 영향을 받지 않으며, 틱 성능이 아주 조금 향상됩니다. 의도된 플레이는 유물 지팡이로 페르몬을 제거하는 것입니다.</MUGB_DisableToxicPheromonesCheatDesc>
   <MUGB_SettingsReproductionHeader>번식</MUGB_SettingsReproductionHeader>
+  <MUGB_SettingsGoblinPregnancyDaysLabel>고블린 임신 기간: {0}일</MUGB_SettingsGoblinPregnancyDaysLabel>
+  <MUGB_SettingsGoblinPregnancyDaysDesc>RJW·생리모드를 포함한 새 고블린 임신에 적용됩니다. 진행 중인 임신은 유지됩니다. 기본 3.75일, 바닐라 인간 기준 18일이며 진통 시간은 바뀌지 않습니다.</MUGB_SettingsGoblinPregnancyDaysDesc>
+  <MUGB_GoblinPregnancyPlanLabel>고블린 태아 {0}명</MUGB_GoblinPregnancyPlanLabel>
+  <MUGB_GoblinPregnancyPlanDesc>태어날 고블린 무리가 정해진 임신입니다. 예상 출산 수: {0}명. 예상 임신 기간: 약 {1}일.</MUGB_GoblinPregnancyPlanDesc>
+  <MUGB_GoblinPregnancyPlanLegacyDesc>태어날 고블린 무리가 정해진 임신입니다. 예상 출산 수: {0}명. 이전부터 진행 중인 임신이므로 기존 진행 방식을 유지합니다.</MUGB_GoblinPregnancyPlanLegacyDesc>
   <MUGB_SettingsGoblinLitterSizeLabel>고블린 한배 출산 규모: {0}%</MUGB_SettingsGoblinLitterSizeLabel>
   <MUGB_SettingsGoblinLitterSizeExpected>예상 출산 수 - 띤 아비: {0}, 홉 아비: {1}</MUGB_SettingsGoblinLitterSizeExpected>
   <MUGB_SettingsGoblinLitterSizeRange>{0}~{1}</MUGB_SettingsGoblinLitterSizeRange>

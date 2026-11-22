@@ -254,6 +254,19 @@ namespace MUGB
 
             listing.GapLine();
             listing.Label("MUGB_SettingsReproductionHeader".Translate());
+            float oldGoblinPregnancyDays = Settings.goblinPregnancyDays;
+            listing.Label("MUGB_SettingsGoblinPregnancyDaysLabel".Translate(
+                Settings.goblinPregnancyDays.ToString("0.##", CultureInfo.InvariantCulture)));
+            Settings.goblinPregnancyDays = Patches.GoblinPregnancyDurationUtility.NormalizeDays(
+                listing.Slider(Settings.goblinPregnancyDays,
+                    Patches.GoblinPregnancyDurationUtility.MinDays,
+                    Patches.GoblinPregnancyDurationUtility.MaxDays));
+            listing.Label("MUGB_SettingsGoblinPregnancyDaysDesc".Translate());
+            if (!Mathf.Approximately(oldGoblinPregnancyDays, Settings.goblinPregnancyDays))
+            {
+                Settings.Write();
+            }
+
             float oldGoblinLitterSizeMultiplier = Settings.goblinLitterSizeMultiplier;
             Settings.goblinLitterSizeMultiplier = Patches.GoblinLitterSizeUtility.NormalizeMultiplier(
                 listing.Slider(Settings.goblinLitterSizeMultiplier, 0.25f, 2f));
@@ -3135,6 +3148,7 @@ namespace MUGB
         public bool adjustFemaleBodyTypeChances = true;
         public bool americanBeautyStandard;
         public float goblinLitterSizeMultiplier = 1f;
+        public float goblinPregnancyDays = Patches.GoblinPregnancyDurationUtility.DefaultDays;
         public bool forceGoblinFatherOffspring;
         public float goblinChildStageDays = 3.5f;
         public float goblinBabyStageDays = 0.5f;
@@ -3260,6 +3274,8 @@ namespace MUGB
             Scribe_Values.Look(ref americanBeautyStandard, "americanBeautyStandard", false);
             Scribe_Values.Look(ref goblinLitterSizeMultiplier, "goblinLitterSizeMultiplier", 1f);
             goblinLitterSizeMultiplier = Patches.GoblinLitterSizeUtility.NormalizeMultiplier(goblinLitterSizeMultiplier);
+            Scribe_Values.Look(ref goblinPregnancyDays, "goblinPregnancyDays", Patches.GoblinPregnancyDurationUtility.DefaultDays);
+            goblinPregnancyDays = Patches.GoblinPregnancyDurationUtility.NormalizeDays(goblinPregnancyDays);
             Scribe_Values.Look(ref forceGoblinFatherOffspring, "forceGoblinFatherOffspring", false);
             Scribe_Values.Look(ref goblinChildStageDays, "goblinChildStageDays", 3.5f);
             goblinChildStageDays = Patches.GoblinAgeUtility.NormalizeChildStageDays(goblinChildStageDays);
