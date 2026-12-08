@@ -125,4 +125,47 @@
     </comps>
   </HediffDef>
 
+  <!-- 고블린이 인육/고블린 고기를 먹으면 10시간 치유·면역 보정. 특제 요리 쪽이 더 크고, 둘은 겹치지 않음 -->
+  <HediffDef>
+    <defName>MUGB_FleshMealRecovery</defName>
+    <label>flesh-fed recovery</label>
+    <description>Fresh flesh in a goblin's belly helps wounds close and the body fight off sickness a little faster.</description>
+    <hediffClass>HediffWithComps</hediffClass>
+    <scenarioCanAdd>false</scenarioCanAdd>
+    <stages>
+      <li>
+        <statFactors>
+          <InjuryHealingFactor>1.04</InjuryHealingFactor>
+          <ImmunityGainSpeed>1.03</ImmunityGainSpeed>
+        </statFactors>
+      </li>
+    </stages>
+    <comps>
+      <li Class="HediffCompProperties_Disappears">
+        <disappearsAfterTicks>25000</disappearsAfterTicks>
+      </li>
+    </comps>
+  </HediffDef>
+
+  <HediffDef>
+    <defName>MUGB_GoblinDishRecovery</defName>
+    <label>goblin feast recovery</label>
+    <description>A properly prepared goblin dish speeds the healing of wounds and the body's fight against sickness.</description>
+    <hediffClass>HediffWithComps</hediffClass>
+    <scenarioCanAdd>false</scenarioCanAdd>
+    <stages>
+      <li>
+        <statFactors>
+          <InjuryHealingFactor>1.10</InjuryHealingFactor>
+          <ImmunityGainSpeed>1.06</ImmunityGainSpeed>
+        </statFactors>
+      </li>
+    </stages>
+    <comps>
+      <li Class="HediffCompProperties_Disappears">
+        <disappearsAfterTicks>25000</disappearsAfterTicks>
+      </li>
+    </comps>
+  </HediffDef>
+
 </Defs>

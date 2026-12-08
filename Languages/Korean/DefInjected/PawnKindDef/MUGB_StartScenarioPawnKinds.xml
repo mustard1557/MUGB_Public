@@ -2,4 +2,6 @@
 <LanguageData>
   <MUGB_StartVillageWoman.label>마을 아낙네</MUGB_StartVillageWoman.label>
   <MUGB_StartVillageReturner.label>귀환한 마을 장정</MUGB_StartVillageReturner.label>
+  <MUGB_StartHuntedSlave.label>상단 포로</MUGB_StartHuntedSlave.label>
+  <MUGB_HumanKind_GoblinHunterScout.label>고블린 사냥꾼 척후</MUGB_HumanKind_GoblinHunterScout.label>
 </LanguageData>

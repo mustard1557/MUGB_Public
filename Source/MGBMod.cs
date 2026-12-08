@@ -75,6 +75,7 @@ namespace MUGB
                 MUGB.Patches.GoblinBiotechAppearanceUtility.Initialize();
                 MUGB.Patches.GoblinCampfireRecipeInheritance.Apply();
                 MUGB.Patches.MUGBPassingGroupFrequencyUtility.ApplyStorytellerFrequency();
+                RoseKnightRaidFrequencyUtility.Apply();
             });
         }
 
@@ -83,17 +84,144 @@ namespace MUGB
             return "MUGB Goblin";
         }
 
+        // 합이 100을 넘으면 안 움직인 슬라이더를 뒤에서부터 깎고, 그래도 넘으면 움직인 것까지 뒤에서부터 깎는다.
+        private static void NormalizeTravelerShares(int[] shares, int[] oldShares)
+        {
+            int excess = shares.Sum() - 100;
+            for (int pass = 0; pass < 2 && excess > 0; pass++)
+            {
+                for (int i = shares.Length - 1; i >= 0 && excess > 0; i--)
+                {
+                    bool moved = shares[i] != oldShares[i];
+                    if (pass == 0 && moved)
+                    {
+                        continue;
+                    }
+
+                    int cut = Mathf.Min(excess, shares[i]);
+                    shares[i] -= cut;
+                    excess -= cut;
+                }
+            }
+        }
+
+        private enum SettingsTab
+        {
+            Appearance,
+            Combat,
+            Raids,
+            Reproduction,
+            Traits,
+            Misc
+        }
+
+        private static readonly SettingsTab[] SettingsTabOrder =
+        {
+            SettingsTab.Appearance,
+            SettingsTab.Combat,
+            SettingsTab.Raids,
+            SettingsTab.Reproduction,
+            SettingsTab.Traits,
+            SettingsTab.Misc
+        };
+
+        private static readonly string[] SettingsTabLabelKeys =
+        {
+            "MUGB_SettingsTabAppearance",
+            "MUGB_SettingsTabCombat",
+            "MUGB_SettingsTabRaids",
+            "MUGB_SettingsTabReproduction",
+            "MUGB_SettingsTabTraits",
+            "MUGB_SettingsTabMisc"
+        };
+
+        private static readonly Color SettingsDescColor = new Color(0.72f, 0.72f, 0.72f);
+        private static SettingsTab selectedSettingsTab = SettingsTab.Appearance;
+        // 지난 프레임에 실제로 그린 높이. 다음 프레임 스크롤 영역 크기로 쓴다.
+        private static float settingsContentHeight = 800f;
+
+        private static void SettingsSectionHeader(Listing_Standard listing, string key)
+        {
+            listing.Gap(6f);
+            Text.Font = GameFont.Medium;
+            listing.Label(key.Translate());
+            Text.Font = GameFont.Small;
+            listing.GapLine(6f);
+        }
+
+        private static void SettingsDesc(Listing_Standard listing, TaggedString text)
+        {
+            Color oldColor = GUI.color;
+            GUI.color = SettingsDescColor;
+            listing.Label(text);
+            GUI.color = oldColor;
+            listing.Gap(4f);
+        }
+
         public override void DoSettingsWindowContents(Rect inRect)
         {
-            Rect viewRect = new Rect(0f, 0f, inRect.width - 16f, 1440f);
-            Widgets.BeginScrollView(inRect, ref settingsScrollPosition, viewRect);
+            Rect tabBaseRect = new Rect(inRect.x, inRect.y + TabDrawer.TabHeight, inRect.width, inRect.height - TabDrawer.TabHeight);
+            List<TabRecord> tabs = new List<TabRecord>();
+            for (int i = 0; i < SettingsTabOrder.Length; i++)
+            {
+                SettingsTab tab = SettingsTabOrder[i];
+                tabs.Add(new TabRecord(SettingsTabLabelKeys[i].Translate(), delegate
+                {
+                    if (selectedSettingsTab != tab)
+                    {
+                        selectedSettingsTab = tab;
+                        settingsScrollPosition = Vector2.zero;
+                    }
+                }, selectedSettingsTab == tab));
+            }
+
+            Widgets.DrawMenuSection(tabBaseRect);
+            TabDrawer.DrawTabs(tabBaseRect, tabs);
+
+            Rect outRect = tabBaseRect.ContractedBy(10f);
+            Rect viewRect = new Rect(0f, 0f, outRect.width - 16f, Mathf.Max(settingsContentHeight, outRect.height));
+            Widgets.BeginScrollView(outRect, ref settingsScrollPosition, viewRect);
             Listing_Standard listing = new Listing_Standard();
+            listing.maxOneColumn = true;
             listing.Begin(viewRect);
+            switch (selectedSettingsTab)
+            {
+                case SettingsTab.Appearance:
+                    DrawSettingsAppearance(listing);
+                    break;
+                case SettingsTab.Combat:
+                    DrawSettingsCombat(listing);
+                    break;
+                case SettingsTab.Raids:
+                    DrawSettingsRaids(listing);
+                    break;
+                case SettingsTab.Reproduction:
+                    DrawSettingsReproduction(listing);
+                    break;
+                case SettingsTab.Traits:
+                    DrawSettingsTraits(listing);
+                    break;
+                default:
+                    DrawSettingsMisc(listing);
+                    break;
+            }
+
+            settingsContentHeight = listing.CurHeight + 12f;
+            listing.End();
+            Widgets.EndScrollView();
+            Text.Font = GameFont.Small;
+            GUI.color = Color.white;
+        }
+
+        private static void DrawSettingsAppearance(Listing_Standard listing)
+        {
+            SettingsSectionHeader(listing, "MUGB_SettingsSectionVisual");
             if (listing.ButtonText("MUGB_SettingsOpenVisualTuning".Translate()))
             {
                 Find.WindowStack.Add(new Dialog_MUGBVisualTuning());
             }
 
+            listing.Gap(6f);
             bool oldEnableDraftedWeaponPoseOffsets = Settings.enableDraftedWeaponPoseOffsets;
             listing.CheckboxLabeled(
                 "MUGB_SettingsEnableDraftedWeaponPoseOffsetsLabel".Translate(),
@@ -104,6 +232,26 @@ namespace MUGB
                 Settings.Write();
             }
 
+            if (Patches.FacialAnimationCompatPatch.Applied)
+            {
+                SettingsSectionHeader(listing, "MUGB_SettingsCompatHeader");
+                bool oldAllowFacialAnimationForGoblins = Settings.allowFacialAnimationForGoblins;
+                listing.CheckboxLabeled(
+                    "MUGB_AllowFacialAnimationForGoblinsLabel".Translate(),
+                    ref Settings.allowFacialAnimationForGoblins,
+                    "MUGB_AllowFacialAnimationForGoblinsDesc".Translate());
+                // 한국어 참고: 기본 꺼짐. 꺼져 있으면 고블린은 페이셜 애니메이션 렌더에서 제외되어 MUGB 전용 얼굴을 유지합니다.
+                if (oldAllowFacialAnimationForGoblins != Settings.allowFacialAnimationForGoblins)
+                {
+                    Settings.Write();
+                    Patches.FacialAnimationCompatPatch.RefreshGoblinFaces();
+                }
+            }
+        }
+
+        private static void DrawSettingsCombat(Listing_Standard listing)
+        {
+            SettingsSectionHeader(listing, "MUGB_SettingsSectionGear");
             bool oldEnableNonGoblinGoblinGearMoodPenalty = Settings.enableNonGoblinGoblinGearMoodPenalty;
             listing.CheckboxLabeled(
                 "MUGB_SettingsEnableNonGoblinGoblinGearMoodPenaltyLabel".Translate(),
@@ -114,82 +262,114 @@ namespace MUGB
                 Settings.Write();
             }
 
+            listing.Gap(6f);
             int oldNonGoblinGoblinWeaponWeightPercent = Settings.nonGoblinGoblinWeaponWeightPercent;
             listing.Label("MUGB_SettingsNonGoblinGoblinWeaponWeightLabel".Translate(Settings.nonGoblinGoblinWeaponWeightPercent));
             Settings.nonGoblinGoblinWeaponWeightPercent = Mathf.RoundToInt(
                 listing.Slider(Settings.nonGoblinGoblinWeaponWeightPercent, 0f, 100f) / 5f) * 5;
-            listing.Label("MUGB_SettingsNonGoblinGoblinWeaponWeightDesc".Translate());
+            SettingsDesc(listing, "MUGB_SettingsNonGoblinGoblinWeaponWeightDesc".Translate());
             if (oldNonGoblinGoblinWeaponWeightPercent != Settings.nonGoblinGoblinWeaponWeightPercent)
             {
                 Settings.Write();
             }
+        }
 
-            listing.GapLine();
-            listing.Label("MUGB_SettingsStorytellerHeader".Translate());
+        private static void DrawSettingsRaids(Listing_Standard listing)
+        {
+            SettingsSectionHeader(listing, "MUGB_SettingsStorytellerHeader");
             int oldPassingGroupFrequencyPercent = Settings.passingGroupFrequencyPercent;
             listing.Label("MUGB_SettingsPassingGroupFrequencyLabel".Translate(Settings.passingGroupFrequencyPercent));
             Settings.passingGroupFrequencyPercent = Mathf.RoundToInt(
                 listing.Slider(Settings.passingGroupFrequencyPercent, 0f, 200f) / 10f) * 10;
-            listing.Label("MUGB_SettingsPassingGroupFrequencyDesc".Translate());
+            SettingsDesc(listing, "MUGB_SettingsPassingGroupFrequencyDesc".Translate());
             if (oldPassingGroupFrequencyPercent != Settings.passingGroupFrequencyPercent)
             {
                 Settings.Write();
                 MUGB.Patches.MUGBPassingGroupFrequencyUtility.ApplyStorytellerFrequency();
             }
 
-            int oldPawnLossAdaptationPercent = Settings.pawnLossAdaptationPercent;
-            if (listing.ButtonText("MUGB_SettingsPawnLossAdaptationButton".Translate(Settings.pawnLossAdaptationPercent)))
+            // 고블린 스타트/김덕팔에서 바닐라 여행객 중 몇 %를 거지무리·적대 여행객·적대 상단·적대 행군으로 바꿀지.
+            // 합이 100을 넘으면 방금 움직인 슬라이더는 살리고 나머지를 뒤에서부터 깎는다.
+            int[] oldShares =
             {
-                Settings.pawnLossAdaptationPercent = Settings.pawnLossAdaptationPercent == 0 ? 50 : (Settings.pawnLossAdaptationPercent == 50 ? 100 : 0);
+                Settings.beggarTravelerSharePercent,
+                Settings.hostileTravelerSharePercent,
+                Settings.hostileCaravanSharePercent,
+                Settings.hostileMarchSharePercent
+            };
+            int[] shares = (int[])oldShares.Clone();
+            string[] shareLabelKeys =
+            {
+                "MUGB_SettingsBeggarTravelerShareLabel",
+                "MUGB_SettingsHostileTravelerShareLabel",
+                "MUGB_SettingsHostileCaravanShareLabel",
+                "MUGB_SettingsHostileMarchShareLabel"
+            };
+            for (int i = 0; i < shares.Length; i++)
+            {
+                listing.Label(shareLabelKeys[i].Translate(shares[i]));
+                shares[i] = Mathf.RoundToInt(listing.Slider(shares[i], 0f, 100f) / 5f) * 5;
             }
-            listing.Label("MUGB_SettingsPawnLossAdaptationDescription".Translate());
-            // 한국어 참고: 정착민 손실로 바닐라 스토리텔러 적응도가 깎이는 정도입니다.
-            // 0%는 사망/납치/맵 폐쇄로 인한 습격점수 완화 없음, 50%는 절반만 적용, 100%는 바닐라 그대로입니다.
+            NormalizeTravelerShares(shares, oldShares);
+            Settings.beggarTravelerSharePercent = shares[0];
+            Settings.hostileTravelerSharePercent = shares[1];
+            Settings.hostileCaravanSharePercent = shares[2];
+            Settings.hostileMarchSharePercent = shares[3];
+            SettingsDesc(listing, "MUGB_SettingsTravelerShareDesc".Translate(100 - shares.Sum()));
+            if (!shares.SequenceEqual(oldShares))
+            {
+                Settings.Write();
+            }
+
+            SettingsSectionHeader(listing, "MUGB_SettingsRoseKnightRaidHeader");
+            int oldRoseKnightRaidPointsPercent = Settings.roseKnightRaidPointsPercent;
+            listing.Label("MUGB_SettingsRoseKnightRaidPointsLabel".Translate(Settings.roseKnightRaidPointsPercent));
+            Settings.roseKnightRaidPointsPercent = Mathf.RoundToInt(
+                listing.Slider(Settings.roseKnightRaidPointsPercent, 10f, 200f) / 5f) * 5;
+            SettingsDesc(listing, "MUGB_SettingsRoseKnightRaidPointsDesc".Translate());
+            if (oldRoseKnightRaidPointsPercent != Settings.roseKnightRaidPointsPercent)
+            {
+                Settings.Write();
+            }
+
+            int oldRoseKnightRaidWeightPercent = Settings.roseKnightRaidWeightPercent;
+            listing.Label("MUGB_SettingsRoseKnightRaidWeightLabel".Translate(
+                Settings.roseKnightRaidWeightPercent,
+                RoseKnightRaidFrequencyUtility.BaseChanceFor(Settings.roseKnightRaidWeightPercent).ToString("0.##")));
+            Settings.roseKnightRaidWeightPercent = Mathf.RoundToInt(
+                listing.Slider(Settings.roseKnightRaidWeightPercent, 0f, 300f) / 10f) * 10;
+            SettingsDesc(listing, "MUGB_SettingsRoseKnightRaidWeightDesc".Translate());
+            if (oldRoseKnightRaidWeightPercent != Settings.roseKnightRaidWeightPercent)
+            {
+                Settings.Write();
+                RoseKnightRaidFrequencyUtility.Apply();
+            }
+
+            SettingsSectionHeader(listing, "MUGB_SettingsSectionPawnLoss");
+            int oldPawnLossAdaptationPercent = Settings.pawnLossAdaptationPercent;
+            listing.Label("MUGB_SettingsPawnLossAdaptationButton".Translate(Settings.pawnLossAdaptationPercent));
+            Settings.pawnLossAdaptationPercent = Mathf.RoundToInt(
+                listing.Slider(Settings.pawnLossAdaptationPercent, 0f, 100f) / 5f) * 5;
+            SettingsDesc(listing, "MUGB_SettingsPawnLossAdaptationDescription".Translate());
+            // 한국어 참고: 정착민 손실로 바닐라 스토리텔러 적응도가 깎이는 정도입니다. 5% 단위.
+            // 0%는 사망/납치/맵 폐쇄로 인한 습격점수 완화 없음, 100%는 바닐라 그대로입니다.
             if (oldPawnLossAdaptationPercent != Settings.pawnLossAdaptationPercent)
             {
                 Settings.Write();
             }
 
             int oldKimDeokPalPawnLossAdaptationPercent = Settings.kimDeokPalPawnLossAdaptationPercent;
-            if (listing.ButtonText("MUGB_KimDeokPalPawnLossAdaptationButton".Translate(Settings.kimDeokPalPawnLossAdaptationPercent)))
-            {
-                Settings.kimDeokPalPawnLossAdaptationPercent = Settings.kimDeokPalPawnLossAdaptationPercent == 0
-                    ? 35
-                    : (Settings.kimDeokPalPawnLossAdaptationPercent == 35 ? 50
-                        : (Settings.kimDeokPalPawnLossAdaptationPercent == 50 ? 100 : 0));
-            }
-            listing.Label("MUGB_KimDeokPalPawnLossAdaptationDescription".Translate());
-            // Kim Deok-pal loss relief: preserve existing choices and add the 35% default.
+            listing.Label("MUGB_KimDeokPalPawnLossAdaptationButton".Translate(Settings.kimDeokPalPawnLossAdaptationPercent));
+            Settings.kimDeokPalPawnLossAdaptationPercent = Mathf.RoundToInt(
+                listing.Slider(Settings.kimDeokPalPawnLossAdaptationPercent, 0f, 100f) / 5f) * 5;
+            SettingsDesc(listing, "MUGB_KimDeokPalPawnLossAdaptationDescription".Translate());
+            // 한국어 참고: 김덕팔 전용 값(기본 35%). 김덕팔일 때는 위 일반 값 대신 이 값만 쓴다. 5% 단위.
             if (oldKimDeokPalPawnLossAdaptationPercent != Settings.kimDeokPalPawnLossAdaptationPercent)
             {
                 Settings.Write();
             }
 
-            listing.GapLine();
-            listing.Label("MUGB_SlaveMarriageSettingsHeader".Translate());
-            bool oldRequireSlaveMarriagePheromonePreference = Settings.requireSlaveMarriagePheromonePreference;
-            listing.CheckboxLabeled(
-                "MUGB_RequireSlaveMarriagePheromonePreferenceLabel".Translate(),
-                ref Settings.requireSlaveMarriagePheromonePreference,
-                "MUGB_RequireSlaveMarriagePheromonePreferenceDesc".Translate());
-            if (oldRequireSlaveMarriagePheromonePreference != Settings.requireSlaveMarriagePheromonePreference)
-            {
-                Settings.Write();
-            }
-
-            listing.Label("MUGB_SettingsCheatHeader".Translate());
-            bool oldDisableToxicPheromonesCheat = Settings.disableToxicPheromonesCheat;
-            listing.CheckboxLabeled(
-                "MUGB_DisableToxicPheromonesCheatLabel".Translate(),
-                ref Settings.disableToxicPheromonesCheat,
-                "MUGB_DisableToxicPheromonesCheatDesc".Translate());
-            if (oldDisableToxicPheromonesCheat != Settings.disableToxicPheromonesCheat)
-            {
-                Settings.Write();
-            }
-
-            listing.GapLine();
-            listing.Label("MUGB_SettingsRaidsHeader".Translate());
+            SettingsSectionHeader(listing, "MUGB_SettingsRaidsHeader");
             bool oldEnableGoblinSquadSystem = Settings.enableGoblinSquadSystem;
             listing.CheckboxLabeled(
                 "MUGB_SettingsEnableGoblinSquadSystemLabel".Translate(),
@@ -219,9 +399,121 @@ namespace MUGB
             {
                 Settings.Write();
             }
+        }
 
-            listing.GapLine();
-            listing.Label("MUGB_SettingsTraitsHeader".Translate());
+        private static void DrawSettingsReproduction(Listing_Standard listing)
+        {
+            SettingsSectionHeader(listing, "MUGB_SettingsReproductionHeader");
+            float oldGoblinPregnancyDays = Settings.goblinPregnancyDays;
+            listing.Label("MUGB_SettingsGoblinPregnancyDaysLabel".Translate(
+                Settings.goblinPregnancyDays.ToString("0.##", CultureInfo.InvariantCulture)));
+            Settings.goblinPregnancyDays = Patches.GoblinPregnancyDurationUtility.NormalizeDays(
+                listing.Slider(Settings.goblinPregnancyDays,
+                    Patches.GoblinPregnancyDurationUtility.MinDays,
+                    Patches.GoblinPregnancyDurationUtility.MaxDays));
+            SettingsDesc(listing, "MUGB_SettingsGoblinPregnancyDaysDesc".Translate());
+            if (!Mathf.Approximately(oldGoblinPregnancyDays, Settings.goblinPregnancyDays))
+            {
+                Settings.Write();
+            }
+
+            float oldGoblinLitterSizeMultiplier = Settings.goblinLitterSizeMultiplier;
+            int oldLitterPercent = Mathf.RoundToInt(Settings.goblinLitterSizeMultiplier * 100f);
+            listing.Label("MUGB_SettingsGoblinLitterSizeLabel".Translate(oldLitterPercent));
+            Settings.goblinLitterSizeMultiplier = Patches.GoblinLitterSizeUtility.NormalizeMultiplier(
+                listing.Slider(Settings.goblinLitterSizeMultiplier, 0.25f, 2f));
+            Patches.GoblinLitterSizeUtility.GetExpectedRange(false, Settings.goblinLitterSizeMultiplier, out int thinMin, out int thinMax);
+            Patches.GoblinLitterSizeUtility.GetExpectedRange(true, Settings.goblinLitterSizeMultiplier, out int hobMin, out int hobMax);
+            string thinRange = thinMin == thinMax
+                ? thinMin.ToString()
+                : "MUGB_SettingsGoblinLitterSizeRange".Translate(thinMin, thinMax).ToString();
+            string hobRange = hobMin == hobMax
+                ? hobMin.ToString()
+                : "MUGB_SettingsGoblinLitterSizeRange".Translate(hobMin, hobMax).ToString();
+            listing.Label("MUGB_SettingsGoblinLitterSizeExpected".Translate(thinRange, hobRange));
+            SettingsDesc(listing, "MUGB_SettingsGoblinLitterSizeDesc".Translate());
+            if (!Mathf.Approximately(oldGoblinLitterSizeMultiplier, Settings.goblinLitterSizeMultiplier))
+            {
+                Settings.Write();
+            }
+
+            bool oldForceGoblinFatherOffspring = Settings.forceGoblinFatherOffspring;
+            listing.CheckboxLabeled(
+                "MUGB_SettingsForceGoblinFatherOffspringLabel".Translate(),
+                ref Settings.forceGoblinFatherOffspring,
+                "MUGB_SettingsForceGoblinFatherOffspringDesc".Translate());
+            if (oldForceGoblinFatherOffspring != Settings.forceGoblinFatherOffspring)
+            {
+                Settings.Write();
+            }
+
+            SettingsSectionHeader(listing, "MUGB_SettingsSectionGrowth");
+            float oldGoblinChildStageDays = Settings.goblinChildStageDays;
+            string childStageDuration = "MUGB_SettingsGoblinChildStageDaysValue".Translate(
+                Settings.goblinChildStageDays.ToString("0.#", CultureInfo.InvariantCulture));
+            if (listing.ButtonText("MUGB_SettingsGoblinChildStageDaysButton".Translate(childStageDuration)))
+            {
+                Settings.goblinChildStageDays = Patches.GoblinAgeUtility.NextChildStageDays(Settings.goblinChildStageDays);
+            }
+            SettingsDesc(listing, "MUGB_SettingsGoblinChildStageDaysDesc".Translate());
+            if (!Mathf.Approximately(oldGoblinChildStageDays, Settings.goblinChildStageDays))
+            {
+                Patches.GoblinAgeUtility.RefreshChildStageSettings();
+                Settings.Write();
+            }
+
+            float oldGoblinBabyStageDays = Settings.goblinBabyStageDays;
+            string babyStageDuration = Settings.goblinBabyStageDays <= 0f
+                ? "MUGB_SettingsGoblinBabyStageDisabled".Translate().ToString()
+                : "MUGB_SettingsGoblinBabyStageDaysValue".Translate(
+                    Settings.goblinBabyStageDays.ToString("0.#", CultureInfo.InvariantCulture)).ToString();
+            if (listing.ButtonText("MUGB_SettingsGoblinBabyStageDaysButton".Translate(babyStageDuration)))
+            {
+                Settings.goblinBabyStageDays = Patches.GoblinAgeUtility.NextBabyStageDays(Settings.goblinBabyStageDays);
+            }
+            SettingsDesc(listing, "MUGB_SettingsGoblinBabyStageDaysDesc".Translate());
+            if (!Mathf.Approximately(oldGoblinBabyStageDays, Settings.goblinBabyStageDays))
+            {
+                Patches.GoblinAgeUtility.RefreshBabyStageSettings();
+                Settings.Write();
+            }
+
+            SettingsSectionHeader(listing, "MUGB_SettingsSectionBirthLimits");
+            int oldGoblinBirthStrainLimit = Settings.goblinBirthStrainLimit;
+            string birthStrainLimit = Settings.goblinBirthStrainLimit <= 0
+                ? "MUGB_SettingsGoblinBirthStrainDisabled".Translate().ToString()
+                : "MUGB_SettingsGoblinBirthStrainCount".Translate(Settings.goblinBirthStrainLimit).ToString();
+            if (listing.ButtonText("MUGB_SettingsGoblinBirthStrainButton".Translate(birthStrainLimit)))
+            {
+                Settings.goblinBirthStrainLimit = Patches.GoblinBirthStrainUtility.NextLimit(Settings.goblinBirthStrainLimit);
+            }
+            SettingsDesc(listing, "MUGB_SettingsGoblinBirthStrainDesc".Translate());
+            if (oldGoblinBirthStrainLimit != Settings.goblinBirthStrainLimit)
+            {
+                Patches.GoblinBirthStrainUtility.ApplySettingChange(
+                    oldGoblinBirthStrainLimit,
+                    Settings.goblinBirthStrainLimit);
+                Settings.Write();
+            }
+
+            int oldSeedbedBirthLimit = Settings.seedbedBirthLimit;
+            string seedbedLimitLabel = Settings.seedbedBirthLimit <= 0
+                ? "MUGB_SettingsSeedbedBirthLimitDisabled".Translate().ToString()
+                : "MUGB_SettingsSeedbedBirthLimitCount".Translate(Settings.seedbedBirthLimit).ToString();
+            if (listing.ButtonText("MUGB_SettingsSeedbedBirthLimitButton".Translate(seedbedLimitLabel)))
+            {
+                Settings.seedbedBirthLimit = Seedbed.MUGB_SeedbedUtility.NextBirthLimit(Settings.seedbedBirthLimit);
+            }
+            SettingsDesc(listing, "MUGB_SettingsSeedbedBirthLimitDesc".Translate());
+            if (oldSeedbedBirthLimit != Settings.seedbedBirthLimit)
+            {
+                Settings.Write();
+            }
+        }
+
+        private static void DrawSettingsTraits(Listing_Standard listing)
+        {
+            SettingsSectionHeader(listing, "MUGB_SettingsTraitsHeader");
             bool oldEnableFeminineTrait = Settings.enableFeminineTrait;
             listing.CheckboxLabeled(
                 "MUGB_EnableFeminineTraitLabel".Translate(),
@@ -251,148 +543,45 @@ namespace MUGB
             {
                 Settings.Write();
             }
+        }
 
-            listing.GapLine();
-            listing.Label("MUGB_SettingsReproductionHeader".Translate());
-            float oldGoblinPregnancyDays = Settings.goblinPregnancyDays;
-            listing.Label("MUGB_SettingsGoblinPregnancyDaysLabel".Translate(
-                Settings.goblinPregnancyDays.ToString("0.##", CultureInfo.InvariantCulture)));
-            Settings.goblinPregnancyDays = Patches.GoblinPregnancyDurationUtility.NormalizeDays(
-                listing.Slider(Settings.goblinPregnancyDays,
-                    Patches.GoblinPregnancyDurationUtility.MinDays,
-                    Patches.GoblinPregnancyDurationUtility.MaxDays));
-            listing.Label("MUGB_SettingsGoblinPregnancyDaysDesc".Translate());
-            if (!Mathf.Approximately(oldGoblinPregnancyDays, Settings.goblinPregnancyDays))
-            {
-                Settings.Write();
-            }
-
-            float oldGoblinLitterSizeMultiplier = Settings.goblinLitterSizeMultiplier;
-            Settings.goblinLitterSizeMultiplier = Patches.GoblinLitterSizeUtility.NormalizeMultiplier(
-                listing.Slider(Settings.goblinLitterSizeMultiplier, 0.25f, 2f));
-            int litterPercent = Mathf.RoundToInt(Settings.goblinLitterSizeMultiplier * 100f);
-            listing.Label("MUGB_SettingsGoblinLitterSizeLabel".Translate(litterPercent));
-            Patches.GoblinLitterSizeUtility.GetExpectedRange(false, Settings.goblinLitterSizeMultiplier, out int thinMin, out int thinMax);
-            Patches.GoblinLitterSizeUtility.GetExpectedRange(true, Settings.goblinLitterSizeMultiplier, out int hobMin, out int hobMax);
-            string thinRange = thinMin == thinMax
-                ? thinMin.ToString()
-                : "MUGB_SettingsGoblinLitterSizeRange".Translate(thinMin, thinMax).ToString();
-            string hobRange = hobMin == hobMax
-                ? hobMin.ToString()
-                : "MUGB_SettingsGoblinLitterSizeRange".Translate(hobMin, hobMax).ToString();
-            listing.Label("MUGB_SettingsGoblinLitterSizeExpected".Translate(thinRange, hobRange));
-            listing.Label("MUGB_SettingsGoblinLitterSizeDesc".Translate());
-            if (!Mathf.Approximately(oldGoblinLitterSizeMultiplier, Settings.goblinLitterSizeMultiplier))
-            {
-                Settings.Write();
-            }
-
-            bool oldForceGoblinFatherOffspring = Settings.forceGoblinFatherOffspring;
+        private static void DrawSettingsMisc(Listing_Standard listing)
+        {
+            SettingsSectionHeader(listing, "MUGB_SlaveMarriageSettingsHeader");
+            bool oldRequireSlaveMarriagePheromonePreference = Settings.requireSlaveMarriagePheromonePreference;
             listing.CheckboxLabeled(
-                "MUGB_SettingsForceGoblinFatherOffspringLabel".Translate(),
-                ref Settings.forceGoblinFatherOffspring,
-                "MUGB_SettingsForceGoblinFatherOffspringDesc".Translate());
-            if (oldForceGoblinFatherOffspring != Settings.forceGoblinFatherOffspring)
-            {
-                Settings.Write();
-            }
-
-            float oldGoblinChildStageDays = Settings.goblinChildStageDays;
-            string childStageDuration = "MUGB_SettingsGoblinChildStageDaysValue".Translate(
-                Settings.goblinChildStageDays.ToString("0.#", CultureInfo.InvariantCulture));
-            if (listing.ButtonText("MUGB_SettingsGoblinChildStageDaysButton".Translate(childStageDuration)))
-            {
-                Settings.goblinChildStageDays = Patches.GoblinAgeUtility.NextChildStageDays(Settings.goblinChildStageDays);
-            }
-            listing.Label("MUGB_SettingsGoblinChildStageDaysDesc".Translate());
-            if (!Mathf.Approximately(oldGoblinChildStageDays, Settings.goblinChildStageDays))
-            {
-                Patches.GoblinAgeUtility.RefreshChildStageSettings();
-                Settings.Write();
-            }
-
-            float oldGoblinBabyStageDays = Settings.goblinBabyStageDays;
-            string babyStageDuration = Settings.goblinBabyStageDays <= 0f
-                ? "MUGB_SettingsGoblinBabyStageDisabled".Translate().ToString()
-                : "MUGB_SettingsGoblinBabyStageDaysValue".Translate(
-                    Settings.goblinBabyStageDays.ToString("0.#", CultureInfo.InvariantCulture)).ToString();
-            if (listing.ButtonText("MUGB_SettingsGoblinBabyStageDaysButton".Translate(babyStageDuration)))
-            {
-                Settings.goblinBabyStageDays = Patches.GoblinAgeUtility.NextBabyStageDays(Settings.goblinBabyStageDays);
-            }
-            listing.Label("MUGB_SettingsGoblinBabyStageDaysDesc".Translate());
-            if (!Mathf.Approximately(oldGoblinBabyStageDays, Settings.goblinBabyStageDays))
-            {
-                Patches.GoblinAgeUtility.RefreshBabyStageSettings();
-                Settings.Write();
-            }
-
-            int oldGoblinBirthStrainLimit = Settings.goblinBirthStrainLimit;
-            string birthStrainLimit = Settings.goblinBirthStrainLimit <= 0
-                ? "MUGB_SettingsGoblinBirthStrainDisabled".Translate().ToString()
-                : "MUGB_SettingsGoblinBirthStrainCount".Translate(Settings.goblinBirthStrainLimit).ToString();
-            if (listing.ButtonText("MUGB_SettingsGoblinBirthStrainButton".Translate(birthStrainLimit)))
-            {
-                Settings.goblinBirthStrainLimit = Patches.GoblinBirthStrainUtility.NextLimit(Settings.goblinBirthStrainLimit);
-            }
-            listing.Label("MUGB_SettingsGoblinBirthStrainDesc".Translate());
-            if (oldGoblinBirthStrainLimit != Settings.goblinBirthStrainLimit)
-            {
-                Patches.GoblinBirthStrainUtility.ApplySettingChange(
-                    oldGoblinBirthStrainLimit,
-                    Settings.goblinBirthStrainLimit);
-                Settings.Write();
-            }
-
-            listing.GapLine();
-            int oldSeedbedBirthLimit = Settings.seedbedBirthLimit;
-            string seedbedLimitLabel = Settings.seedbedBirthLimit <= 0
-                ? "MUGB_SettingsSeedbedBirthLimitDisabled".Translate().ToString()
-                : "MUGB_SettingsSeedbedBirthLimitCount".Translate(Settings.seedbedBirthLimit).ToString();
-            if (listing.ButtonText("MUGB_SettingsSeedbedBirthLimitButton".Translate(seedbedLimitLabel)))
-            {
-                Settings.seedbedBirthLimit = Seedbed.MUGB_SeedbedUtility.NextBirthLimit(Settings.seedbedBirthLimit);
-            }
-            listing.Label("MUGB_SettingsSeedbedBirthLimitDesc".Translate());
-            if (oldSeedbedBirthLimit != Settings.seedbedBirthLimit)
+                "MUGB_RequireSlaveMarriagePheromonePreferenceLabel".Translate(),
+                ref Settings.requireSlaveMarriagePheromonePreference,
+                "MUGB_RequireSlaveMarriagePheromonePreferenceDesc".Translate());
+            if (oldRequireSlaveMarriagePheromonePreference != Settings.requireSlaveMarriagePheromonePreference)
             {
                 Settings.Write();
             }
 
             if (ModsConfig.IdeologyActive)
             {
-                listing.GapLine();
-                listing.Label("MUGB_SettingsLivestockHeader".Translate());
+                SettingsSectionHeader(listing, "MUGB_SettingsLivestockHeader");
                 listing.CheckboxLabeled(
                     "MUGB_SettingsShowLivestockTabLabel".Translate(),
                     ref Settings.showHumanLivestockTab);
-                listing.Label("MUGB_SettingsShowLivestockTabDesc".Translate());
+                SettingsDesc(listing, "MUGB_SettingsShowLivestockTabDesc".Translate());
                 listing.Gap(6f);
                 listing.CheckboxLabeled(
                     "MUGB_SettingsNewPrisonersAsMeatLabel".Translate(),
                     ref Settings.newPrisonersAsMeatLivestock);
-                listing.Label("MUGB_SettingsNewPrisonersAsMeatDesc".Translate());
+                SettingsDesc(listing, "MUGB_SettingsNewPrisonersAsMeatDesc".Translate());
             }
 
-            if (Patches.FacialAnimationCompatPatch.Applied)
+            SettingsSectionHeader(listing, "MUGB_SettingsCheatHeader");
+            bool oldDisableToxicPheromonesCheat = Settings.disableToxicPheromonesCheat;
+            listing.CheckboxLabeled(
+                "MUGB_DisableToxicPheromonesCheatLabel".Translate(),
+                ref Settings.disableToxicPheromonesCheat,
+                "MUGB_DisableToxicPheromonesCheatDesc".Translate());
+            if (oldDisableToxicPheromonesCheat != Settings.disableToxicPheromonesCheat)
             {
-                listing.GapLine();
-                listing.Label("MUGB_SettingsCompatHeader".Translate());
-                bool oldAllowFacialAnimationForGoblins = Settings.allowFacialAnimationForGoblins;
-                listing.CheckboxLabeled(
-                    "MUGB_AllowFacialAnimationForGoblinsLabel".Translate(),
-                    ref Settings.allowFacialAnimationForGoblins,
-                    "MUGB_AllowFacialAnimationForGoblinsDesc".Translate());
-                // 한국어 참고: 기본 꺼짐. 꺼져 있으면 고블린은 페이셜 애니메이션 렌더에서 제외되어 MUGB 전용 얼굴을 유지합니다.
-                if (oldAllowFacialAnimationForGoblins != Settings.allowFacialAnimationForGoblins)
-                {
-                    Settings.Write();
-                    Patches.FacialAnimationCompatPatch.RefreshGoblinFaces();
-                }
+                Settings.Write();
             }
-
-            listing.End();
-            Widgets.EndScrollView();
         }
 
         public static void DrawVisualTuningControls(Rect inRect)
@@ -3140,6 +3329,14 @@ namespace MUGB
         public int pawnLossAdaptationPercent = 50;
         public int kimDeokPalPawnLossAdaptationPercent = 35;
         public int passingGroupFrequencyPercent = 110;
+        // 장미기사단의 무단 출정(여성 전투원 습격)의 병력 = 습격 점수 × 이 값(%).
+        public int roseKnightRaidPointsPercent = 80;
+        // 장미기사단 사건의 발생 가중치(baseChance 2.0 기준 %). 0이면 안 나온다.
+        public int roseKnightRaidWeightPercent = 100;
+        public int beggarTravelerSharePercent = MUGB.Patches.MUGBPassingGroupShares.DefaultBeggarPercent;
+        public int hostileTravelerSharePercent = MUGB.Patches.MUGBPassingGroupShares.DefaultHostilePercent;
+        public int hostileCaravanSharePercent = MUGB.Patches.MUGBPassingGroupShares.DefaultCaravanPercent;
+        public int hostileMarchSharePercent = MUGB.Patches.MUGBPassingGroupShares.DefaultMarchPercent;
         public bool enableGoblinSquadSystem = true;
         public bool enableGoblinCompositeRaids = true;
         public bool enableGoblinTunnelRaids = true;
@@ -3265,6 +3462,20 @@ namespace MUGB
             nonGoblinGoblinWeaponWeightPercent = Mathf.Clamp(nonGoblinGoblinWeaponWeightPercent, 0, 100);
             Scribe_Values.Look(ref passingGroupFrequencyPercent, "passingGroupFrequencyPercent", 110);
             passingGroupFrequencyPercent = Mathf.Clamp(passingGroupFrequencyPercent, 0, 200);
+            Scribe_Values.Look(ref roseKnightRaidPointsPercent, "roseKnightRaidPointsPercent", 80);
+            roseKnightRaidPointsPercent = Mathf.Clamp(roseKnightRaidPointsPercent, 10, 200);
+            Scribe_Values.Look(ref roseKnightRaidWeightPercent, "roseKnightRaidWeightPercent", 100);
+            roseKnightRaidWeightPercent = Mathf.Clamp(roseKnightRaidWeightPercent, 0, 300);
+            // 키 이름에 V3: 기본 비율이 바뀔 때마다(35/35 -> 30/30/10 -> 30/25/10/10) 옛 키로 저장된 값이
+            // 새 기본값을 덮지 않게 새 키를 쓴다. 옛 키는 읽지 않으므로 그대로 무시된다.
+            Scribe_Values.Look(ref beggarTravelerSharePercent, "travelerShareBeggarPercentV3", MUGB.Patches.MUGBPassingGroupShares.DefaultBeggarPercent);
+            beggarTravelerSharePercent = Mathf.Clamp(beggarTravelerSharePercent, 0, 100);
+            Scribe_Values.Look(ref hostileTravelerSharePercent, "travelerShareHostilePercentV3", MUGB.Patches.MUGBPassingGroupShares.DefaultHostilePercent);
+            hostileTravelerSharePercent = Mathf.Clamp(hostileTravelerSharePercent, 0, 100 - beggarTravelerSharePercent);
+            Scribe_Values.Look(ref hostileCaravanSharePercent, "travelerShareCaravanPercentV3", MUGB.Patches.MUGBPassingGroupShares.DefaultCaravanPercent);
+            hostileCaravanSharePercent = Mathf.Clamp(hostileCaravanSharePercent, 0, 100 - beggarTravelerSharePercent - hostileTravelerSharePercent);
+            Scribe_Values.Look(ref hostileMarchSharePercent, "travelerShareMarchPercentV3", MUGB.Patches.MUGBPassingGroupShares.DefaultMarchPercent);
+            hostileMarchSharePercent = Mathf.Clamp(hostileMarchSharePercent, 0, 100 - beggarTravelerSharePercent - hostileTravelerSharePercent - hostileCaravanSharePercent);
             Scribe_Values.Look(ref enableGoblinSquadSystem, "enableGoblinSquadSystem", true);
             Scribe_Values.Look(ref enableGoblinCompositeRaids, "enableGoblinCompositeRaids", true);
             Scribe_Values.Look(ref enableGoblinTunnelRaids, "enableGoblinTunnelRaids", true);
@@ -3326,14 +3537,9 @@ namespace MUGB
             Scribe_Collections.Look(ref renderTargetTuning, "renderTargetTuning", LookMode.Value, LookMode.Value);
             if (Scribe.mode == LoadSaveMode.PostLoadInit)
             {
-                if (pawnLossAdaptationPercent != 0 && pawnLossAdaptationPercent != 50 && pawnLossAdaptationPercent != 100)
-                {
-                    pawnLossAdaptationPercent = 50;
-                }
-                if (kimDeokPalPawnLossAdaptationPercent != 0 && kimDeokPalPawnLossAdaptationPercent != 35 && kimDeokPalPawnLossAdaptationPercent != 50 && kimDeokPalPawnLossAdaptationPercent != 100)
-                {
-                    kimDeokPalPawnLossAdaptationPercent = 35;
-                }
+                // 5% 단위 슬라이더. 손으로 고친 설정 파일도 0~100, 5단위로 정리한다.
+                pawnLossAdaptationPercent = Mathf.Clamp(Mathf.RoundToInt(pawnLossAdaptationPercent / 5f) * 5, 0, 100);
+                kimDeokPalPawnLossAdaptationPercent = Mathf.Clamp(Mathf.RoundToInt(kimDeokPalPawnLossAdaptationPercent / 5f) * 5, 0, 100);
                 goblinSquadSoftCap = Mathf.Clamp(goblinSquadSoftCap, 1, 9);
                 goblinSquadHardCap = Mathf.Clamp(goblinSquadHardCap, goblinSquadSoftCap, 12);
                 if (directionalTuning == null)

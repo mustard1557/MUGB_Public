@@ -12,34 +12,39 @@
       <li>
         <label>x1</label>
         <minSeverity>1</minSeverity>
+        <painOffset>0.03</painOffset>
         <capMods>
-          <li><capacity>Consciousness</capacity><offset>-0.06</offset></li>
+          <li><capacity>Consciousness</capacity><offset>-0.08</offset></li>
         </capMods>
       </li>
       <li>
         <label>x2</label>
         <minSeverity>2</minSeverity>
+        <painOffset>0.06</painOffset>
         <capMods>
-          <li><capacity>Consciousness</capacity><offset>-0.14</offset></li>
+          <li><capacity>Consciousness</capacity><offset>-0.17</offset></li>
         </capMods>
       </li>
       <li>
         <label>x3</label>
         <minSeverity>3</minSeverity>
+        <painOffset>0.09</painOffset>
         <capMods>
-          <li><capacity>Consciousness</capacity><offset>-0.24</offset></li>
+          <li><capacity>Consciousness</capacity><offset>-0.28</offset></li>
         </capMods>
       </li>
       <li>
         <label>x4</label>
         <minSeverity>4</minSeverity>
+        <painOffset>0.12</painOffset>
         <capMods>
-          <li><capacity>Consciousness</capacity><offset>-0.38</offset></li>
+          <li><capacity>Consciousness</capacity><offset>-0.45</offset></li>
         </capMods>
       </li>
       <li>
         <label>x5</label>
         <minSeverity>5</minSeverity>
+        <painOffset>0.12</painOffset>
         <capMods>
           <li><capacity>Consciousness</capacity><setMax>0.1</setMax></li>
         </capMods>
@@ -205,8 +210,8 @@
         <label>1/10</label>
         <minSeverity>0.1</minSeverity>
         <capMods>
-          <li><capacity>Consciousness</capacity><offset>-0.03</offset></li>
-          <li><capacity>Manipulation</capacity><offset>-0.03</offset></li>
+          <li><capacity>Consciousness</capacity><offset>-0.04</offset></li>
+          <li><capacity>Manipulation</capacity><offset>-0.04</offset></li>
         </capMods>
       </li>
       <li>
@@ -214,8 +219,8 @@
         <minSeverity>0.2</minSeverity>
         <vomitMtbDays>2.5</vomitMtbDays>
         <capMods>
-          <li><capacity>Consciousness</capacity><offset>-0.06</offset></li>
-          <li><capacity>Manipulation</capacity><offset>-0.06</offset></li>
+          <li><capacity>Consciousness</capacity><offset>-0.07</offset></li>
+          <li><capacity>Manipulation</capacity><offset>-0.07</offset></li>
         </capMods>
       </li>
       <li>
@@ -223,8 +228,8 @@
         <minSeverity>0.3</minSeverity>
         <vomitMtbDays>2.0</vomitMtbDays>
         <capMods>
-          <li><capacity>Consciousness</capacity><offset>-0.09</offset></li>
-          <li><capacity>Manipulation</capacity><offset>-0.09</offset></li>
+          <li><capacity>Consciousness</capacity><offset>-0.11</offset></li>
+          <li><capacity>Manipulation</capacity><offset>-0.11</offset></li>
         </capMods>
       </li>
       <li>
@@ -232,8 +237,8 @@
         <minSeverity>0.4</minSeverity>
         <vomitMtbDays>1.5</vomitMtbDays>
         <capMods>
-          <li><capacity>Consciousness</capacity><offset>-0.12</offset></li>
-          <li><capacity>Manipulation</capacity><offset>-0.12</offset></li>
+          <li><capacity>Consciousness</capacity><offset>-0.14</offset></li>
+          <li><capacity>Manipulation</capacity><offset>-0.14</offset></li>
         </capMods>
       </li>
       <li>
@@ -241,8 +246,8 @@
         <minSeverity>0.5</minSeverity>
         <vomitMtbDays>1.2</vomitMtbDays>
         <capMods>
-          <li><capacity>Consciousness</capacity><offset>-0.15</offset></li>
-          <li><capacity>Manipulation</capacity><offset>-0.15</offset></li>
+          <li><capacity>Consciousness</capacity><offset>-0.18</offset></li>
+          <li><capacity>Manipulation</capacity><offset>-0.18</offset></li>
         </capMods>
       </li>
       <li>
@@ -250,8 +255,8 @@
         <minSeverity>0.6</minSeverity>
         <vomitMtbDays>1.0</vomitMtbDays>
         <capMods>
-          <li><capacity>Consciousness</capacity><offset>-0.18</offset></li>
-          <li><capacity>Manipulation</capacity><offset>-0.18</offset></li>
+          <li><capacity>Consciousness</capacity><offset>-0.22</offset></li>
+          <li><capacity>Manipulation</capacity><offset>-0.22</offset></li>
         </capMods>
       </li>
       <li>
@@ -259,8 +264,8 @@
         <minSeverity>0.7</minSeverity>
         <vomitMtbDays>0.8</vomitMtbDays>
         <capMods>
-          <li><capacity>Consciousness</capacity><offset>-0.22</offset></li>
-          <li><capacity>Manipulation</capacity><offset>-0.22</offset></li>
+          <li><capacity>Consciousness</capacity><offset>-0.26</offset></li>
+          <li><capacity>Manipulation</capacity><offset>-0.26</offset></li>
         </capMods>
       </li>
       <li>
@@ -268,8 +273,8 @@
         <minSeverity>0.8</minSeverity>
         <vomitMtbDays>0.65</vomitMtbDays>
         <capMods>
-          <li><capacity>Consciousness</capacity><offset>-0.26</offset></li>
-          <li><capacity>Manipulation</capacity><offset>-0.26</offset></li>
+          <li><capacity>Consciousness</capacity><offset>-0.31</offset></li>
+          <li><capacity>Manipulation</capacity><offset>-0.31</offset></li>
         </capMods>
       </li>
       <li>
@@ -277,8 +282,8 @@
         <minSeverity>0.9</minSeverity>
         <vomitMtbDays>0.5</vomitMtbDays>
         <capMods>
-          <li><capacity>Consciousness</capacity><offset>-0.30</offset></li>
-          <li><capacity>Manipulation</capacity><offset>-0.30</offset></li>
+          <li><capacity>Consciousness</capacity><offset>-0.36</offset></li>
+          <li><capacity>Manipulation</capacity><offset>-0.36</offset></li>
         </capMods>
       </li>
       <li>
@@ -286,8 +291,8 @@
         <minSeverity>1.0</minSeverity>
         <vomitMtbDays>0.4</vomitMtbDays>
         <capMods>
-          <li><capacity>Consciousness</capacity><offset>-0.35</offset></li>
-          <li><capacity>Manipulation</capacity><offset>-0.35</offset></li>
+          <li><capacity>Consciousness</capacity><offset>-0.42</offset></li>
+          <li><capacity>Manipulation</capacity><offset>-0.42</offset></li>
         </capMods>
       </li>
     </stages>

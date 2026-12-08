@@ -956,6 +956,8 @@ namespace MUGB
 
             Lord lord = LordMaker.MakeNewLord(Faction, lordJob, Map);
             Map.GetComponent<MUGB_GoblinTunnelClusterManager>().RegisterSquad(clusterId, lord);
+            // 땅굴 한 번 = 분대 하나. 분대장 표시·분대장 사망 사기·대형도 지상 분대와 같이 쓴다.
+            Squads.MUGB_SquadCommandManager.RegisterSquad(Map, lord, pawns);
             if (flyers.Count > 0)
             {
                 // Korean source intent: one tunnel wave is one squad. The whole squad jumps out together,

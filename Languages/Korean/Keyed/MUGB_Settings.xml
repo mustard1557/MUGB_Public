@@ -1,5 +1,16 @@
 ﻿<?xml version="1.0" encoding="utf-8" ?>
 <LanguageData>
+  <MUGB_SettingsTabAppearance>외형·표시</MUGB_SettingsTabAppearance>
+  <MUGB_SettingsTabCombat>전투·장비</MUGB_SettingsTabCombat>
+  <MUGB_SettingsTabRaids>습격·스토리텔러</MUGB_SettingsTabRaids>
+  <MUGB_SettingsTabReproduction>번식·출산</MUGB_SettingsTabReproduction>
+  <MUGB_SettingsTabTraits>특성</MUGB_SettingsTabTraits>
+  <MUGB_SettingsTabMisc>기타</MUGB_SettingsTabMisc>
+  <MUGB_SettingsSectionVisual>외형 조정</MUGB_SettingsSectionVisual>
+  <MUGB_SettingsSectionGear>고블린 장비</MUGB_SettingsSectionGear>
+  <MUGB_SettingsSectionPawnLoss>정착민 손실 적응</MUGB_SettingsSectionPawnLoss>
+  <MUGB_SettingsSectionGrowth>성장</MUGB_SettingsSectionGrowth>
+  <MUGB_SettingsSectionBirthLimits>출산 한계</MUGB_SettingsSectionBirthLimits>
   <MUGB_SettingsOpenVisualTuning>외형 조정 열기</MUGB_SettingsOpenVisualTuning>
   <MUGB_SettingsEnableDraftedWeaponPoseOffsetsLabel>소집 시 고블린 무기 자세 보정 사용</MUGB_SettingsEnableDraftedWeaponPoseOffsetsLabel>
   <MUGB_SettingsEnableDraftedWeaponPoseOffsetsDesc>끄면 소집 후 대기 중인 폰이 바닐라 무기 위치를 사용합니다. 공격 자세와 창 찌르기, 투척, 돌진은 유지됩니다.</MUGB_SettingsEnableDraftedWeaponPoseOffsetsDesc>
@@ -10,8 +21,13 @@
   <MUGB_SettingsStorytellerHeader>스토리텔러</MUGB_SettingsStorytellerHeader>
   <MUGB_SettingsPassingGroupFrequencyLabel>지나가는 무리 빈도: {0}%</MUGB_SettingsPassingGroupFrequencyLabel>
   <MUGB_SettingsPassingGroupFrequencyDesc>여행객 무리와 MUGB 방랑 거지무리의 발생 빈도를 조절합니다. 김덕팔은 이 값보다 조금 더 자주 발생시킵니다.</MUGB_SettingsPassingGroupFrequencyDesc>
+  <MUGB_SettingsBeggarTravelerShareLabel>여행객 중 거지무리 비율: {0}%</MUGB_SettingsBeggarTravelerShareLabel>
+  <MUGB_SettingsHostileTravelerShareLabel>여행객 중 적대 세력 여행객 비율: {0}%</MUGB_SettingsHostileTravelerShareLabel>
+  <MUGB_SettingsHostileCaravanShareLabel>여행객 중 적대 세력 상단 비율: {0}%</MUGB_SettingsHostileCaravanShareLabel>
+  <MUGB_SettingsHostileMarchShareLabel>여행객 중 적대 세력 행군 비율: {0}%</MUGB_SettingsHostileMarchShareLabel>
+  <MUGB_SettingsTravelerShareDesc>고블린 세력 스타트나 김덕팔일 때만 적용됩니다. 나머지 {0}%는 바닐라 여행객(비적대 세력)입니다. 적대 무리는 적대 인간 세력에서 나오며 먼저 공격하지 않고 지나갑니다. 적대 상단은 정착 6일 이후, 4일 쿨타임. 적대 행군은 습격 점수 70%(최소 220점) 병력으로 정착 8일 이후, 3일 쿨타임이며 건드리면 일반 습격으로 바뀝니다. 쿨타임 중에 뽑히면 바닐라 여행객으로 대체됩니다. 바닐라 교역 상단과 Hospitality 손님 빈도에는 영향이 없습니다.</MUGB_SettingsTravelerShareDesc>
   <MUGB_SettingsPawnLossAdaptationButton>정착민 손실 습격 완화: {0}%</MUGB_SettingsPawnLossAdaptationButton>
-  <MUGB_SettingsPawnLossAdaptationDescription>0%: 손실로 인한 습격 완화 없음. 50%: 바닐라 완화의 절반. 100%: 바닐라와 같음.</MUGB_SettingsPawnLossAdaptationDescription>
+  <MUGB_SettingsPawnLossAdaptationDescription>정착민·노예 손실에 따른 습격 완화 반영량입니다(5% 단위). 0%: 완화 없음, 50%: 바닐라의 절반, 100%: 바닐라와 같음. 쓰러짐은 설정값보다 10%p 적게 반영합니다. 김덕팔 스토리텔러는 이 값 대신 아래 전용 값을 씁니다.</MUGB_SettingsPawnLossAdaptationDescription>
   <MUGB_SettingsRaidsHeader>습격</MUGB_SettingsRaidsHeader>
   <MUGB_SettingsEnableGoblinSquadSystemLabel>고블린 분대식 습격 편성 사용</MUGB_SettingsEnableGoblinSquadSystemLabel>
   <MUGB_SettingsEnableGoblinSquadSystemDesc>일반 고블린 습격 병력을 분대 템플릿으로 편성하되 선택된 습격 전략과 도착 방식은 유지합니다.</MUGB_SettingsEnableGoblinSquadSystemDesc>

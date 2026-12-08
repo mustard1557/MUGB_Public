@@ -1,0 +1,35 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<Defs>
+
+  <!--
+    한국어 의도: 고블린 시체만 골라 도축할 수 있게 하는 특수 필터입니다.
+    고블린은 Human 제노타입이라 시체 def가 인간과 같아서, 카테고리 대신 특수 필터를 씁니다.
+    (판정 코드: Source/GoblinCorpseFilters.cs)
+
+    둘 다 allowedByDefault=true입니다. 특수 필터는 꺼둔 것만 세이브에 기록되므로
+    기존 세이브의 계획서·저장구역 동작이 바뀌지 않습니다.
+
+    사용 예: 인간형 시체 허용 + "고블린이 아닌 인간형 시체" 끔 → 고블린(홉고블린 포함)만 도축.
+  -->
+
+  <SpecialThingFilterDef>
+    <defName>MUGB_AllowCorpsesGoblin</defName>
+    <label>allow goblin corpses</label>
+    <description>Allow the dead bodies of goblins and hobgoblins.</description>
+    <parentCategory>CorpsesHumanlike</parentCategory>
+    <allowedByDefault>true</allowedByDefault>
+    <saveKey>mugbAllowCorpsesGoblin</saveKey>
+    <workerClass>MUGB.SpecialThingFilterWorker_CorpsesGoblin</workerClass>
+  </SpecialThingFilterDef>
+
+  <SpecialThingFilterDef>
+    <defName>MUGB_AllowCorpsesNonGoblinHumanlike</defName>
+    <label>allow non-goblin humanlike corpses</label>
+    <description>Allow the dead bodies of humanlikes that are not goblins or hobgoblins.</description>
+    <parentCategory>CorpsesHumanlike</parentCategory>
+    <allowedByDefault>true</allowedByDefault>
+    <saveKey>mugbAllowCorpsesNonGoblinHumanlike</saveKey>
+    <workerClass>MUGB.SpecialThingFilterWorker_CorpsesNonGoblinHumanlike</workerClass>
+  </SpecialThingFilterDef>
+
+</Defs>

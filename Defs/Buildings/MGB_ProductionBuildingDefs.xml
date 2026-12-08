@@ -54,6 +54,8 @@
     <recipes>
       <li>CookMealSimple</li>
       <li>CookMealSimpleBulk</li>
+      <li>Make_Pemmican</li>
+      <li>Make_PemmicanBulk</li>
       <li>Make_Kibble</li>
       <li>MUGB_ButcherCorpseGoblinCookstation</li>
       <li>MUGB_SavorHumanDisassembly</li>

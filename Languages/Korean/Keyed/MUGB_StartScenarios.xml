@@ -17,4 +17,11 @@
   <MUGB_VillageReturnRaidLabel>돌아온 마을 장정들</MUGB_VillageReturnRaidLabel>
   <MUGB_VillageReturnRaidText>토벌을 마치고 돌아온 마을 장정들이 자기 마을을 차지한 고블린들을 공격하기 시작했습니다.</MUGB_VillageReturnRaidText>
   <MUGB_GoldenRaidMessage>약탈자들이 황금 냄새를 맡았습니다. 그중 한 명은 특제무기를 들고 있습니다.</MUGB_GoldenRaidMessage>
+  <MUGB_HuntedStartText>당신들은 억압적인 홉고블린 우두머리 밑에서 굽실거리던 띤고블린들이었습니다. 제일 맛있는 고기도, 제일 예쁜 암컷도 늘 우두머리 차지였고, 몽둥이찜질만 늘 당신들 차지였죠. 어느 날 밤, 당신들은 마침내 반기를 들고 무리에서 도망쳐 나왔습니다. 도망치던 길에는 운 좋게 인간 상단을 덮쳐 반짝이와 고기, 그리고 암컷 한 마리까지 챙길 수 있었습니다!\n그러나 살아남은 상단 놈들이 고블린 사냥꾼들에게 이 사실을 일러바쳤고, 지금 토벌대가 당신들의 냄새를 쫓고 있습니다! 더 최악인 점은, 당신들이 버리고 온 무리마저 당신들을 배신자라 부르며 찾아다니고 있다는 것입니다!\n앞에는 인간 사냥꾼, 뒤에는 옛 무리. 쫓기는 사냥감으로 끝날까요, 아니면 사냥꾼이 될까요?\n\n'대장 맨날 때려따! 고기도 암컷도 대장만 머거따! 그래서 도망쳐따! 키시시! 상단도 털어따! 암컷도 생겨따! 근데... 인간 사냥꾼 온다? 대장도 화나서 온다? 우으... 괜차나! 숨어서 찌른다! 이제 우리가 사냥한다! 키샤아아!'</MUGB_HuntedStartText>
+  <MUGB_HuntedScoutLabel>고블린 사냥꾼 척후</MUGB_HuntedScoutLabel>
+  <MUGB_HuntedScoutText>허름한 차림의 인간 하나가 덤불 사이로 고블린 발자국을 살피고 있습니다. 상단의 신고를 받은 고블린 사냥꾼들의 척후입니다. 놈 하나쯤은 어렵지 않겠지만, 본대가 멀지 않았다는 뜻이기도 합니다.\n\n(사흘 뒤 고블린 사냥꾼 본대가 옵니다.)</MUGB_HuntedScoutText>
+  <MUGB_HuntedHuntersLabel>고블린 사냥꾼 토벌대</MUGB_HuntedHuntersLabel>
+  <MUGB_HuntedHuntersText>상단 놈들이 일러바친 대로, 고블린 사냥꾼 {0}명이 당신들의 냄새를 쫓아 도착했습니다. 그중에는 고블린을 산 채로 끌고 가는 포획조도 섞여 있습니다. 쓰러진 동료가 끌려가지 않게 조심하세요!</MUGB_HuntedHuntersText>
+  <MUGB_HuntedHordeLabel>배신자 사냥</MUGB_HuntedHordeLabel>
+  <MUGB_HuntedHordeText>당신들이 버리고 온 무리가 마침내 냄새를 찾아냈습니다. 중세 무장을 갖춘 고블린 {0}명이 '배신자'들을 우두머리 앞에 끌고 가기 위해 몰려옵니다!\n\n'배신자 차자따! 대장이 산채로 끄러오래따! 키샤아악!'</MUGB_HuntedHordeText>
 </LanguageData>

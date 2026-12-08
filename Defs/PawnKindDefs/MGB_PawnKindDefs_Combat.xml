@@ -61,7 +61,7 @@
   <PawnKindDef ParentName="MUGB_GoblinCombatBase">
     <defName>MUGB_GoblinKind_PrimitiveMelee</defName>
     <label>goblin skirmisher</label>
-    <combatPower>32</combatPower>
+    <combatPower>29</combatPower>
     <weaponMoney>70~150</weaponMoney>
     <weaponTags>
       <li>MUGB_GoblinMeleePrimitive</li>
@@ -79,7 +79,7 @@
   <PawnKindDef ParentName="MUGB_GoblinCombatBase">
     <defName>MUGB_GoblinKind_PrimitiveSpear</defName>
     <label>goblin spear-skirmisher</label>
-    <combatPower>34</combatPower>
+    <combatPower>31</combatPower>
     <weaponMoney>140~260</weaponMoney>
     <weaponTags>
       <li>MUGB_GoblinBoneSpear</li>
@@ -96,7 +96,7 @@
   <PawnKindDef ParentName="MUGB_GoblinCombatBase">
     <defName>MUGB_GoblinKind_PrimitiveShock</defName>
     <label>goblin shock-skirmisher</label>
-    <combatPower>36</combatPower>
+    <combatPower>32</combatPower>
     <weaponMoney>70~160</weaponMoney>
     <weaponTags>
       <li>MUGB_GoblinMeleePrimitive</li>
@@ -115,7 +115,7 @@
   <PawnKindDef ParentName="MUGB_GoblinCombatBase">
     <defName>MUGB_GoblinKind_PrimitiveRanged</defName>
     <label>goblin hunter</label>
-    <combatPower>34</combatPower>
+    <combatPower>31</combatPower>
     <weaponMoney>140~180</weaponMoney>
     <weaponTags>
       <li>MUGB_GoblinRangedPrimitive</li>
@@ -135,7 +135,7 @@
   <PawnKindDef ParentName="MUGB_GoblinCombatBase">
     <defName>MUGB_GoblinKind_PrimitiveRangedScavenger</defName>
     <label>goblin scavenger hunter</label>
-    <combatPower>28</combatPower>
+    <combatPower>25</combatPower>
     <weaponMoney>60~140</weaponMoney>
     <weaponTags>
       <li>NeolithicRangedBasic</li>
@@ -153,7 +153,7 @@
   <PawnKindDef ParentName="MUGB_GoblinCombatBase">
     <defName>MUGB_GoblinKind_PrimitiveGunner</defName>
     <label>goblin looted gunner</label>
-    <combatPower>40</combatPower>
+    <combatPower>36</combatPower>
     <weaponMoney>300~400</weaponMoney>
     <weaponTags>
       <li>MUGB_GoblinGunpowder</li>
@@ -221,7 +221,7 @@
   <PawnKindDef ParentName="MUGB_GoblinCombatBase">
     <defName>MUGB_GoblinKind_MedievalLowSoldier</defName>
     <label>goblin footman</label>
-    <combatPower>38</combatPower>
+    <combatPower>34</combatPower>
     <weaponMoney>250~460</weaponMoney>
     <weaponTags>
       <li>MUGB_GoblinMeleeMedieval</li>
@@ -265,7 +265,7 @@
   <PawnKindDef ParentName="MUGB_GoblinCombatBase">
     <defName>MUGB_GoblinKind_MedievalFootman</defName>
     <label>goblin medieval footman</label>
-    <combatPower>38</combatPower>
+    <combatPower>34</combatPower>
     <weaponMoney>270~480</weaponMoney>
     <weaponTags>
       <li>MUGB_GoblinMeleeMedieval</li>
@@ -323,7 +323,7 @@
   <PawnKindDef ParentName="MUGB_GoblinCombatBase">
     <defName>MUGB_GoblinKind_MedievalSpear</defName>
     <label>goblin spearman</label>
-    <combatPower>42</combatPower>
+    <combatPower>38</combatPower>
     <weaponMoney>180~450</weaponMoney>
     <weaponTags>
       <li>MUGB_GoblinSpear</li>
@@ -357,7 +357,7 @@
   <PawnKindDef ParentName="MUGB_GoblinCombatBase">
     <defName>MUGB_GoblinKind_MedievalRanged</defName>
     <label>goblin crossbowman</label>
-    <combatPower>42</combatPower>
+    <combatPower>38</combatPower>
     <weaponMoney>300~520</weaponMoney>
     <weaponTags>
       <li>MUGB_GoblinRangedMedieval</li>
@@ -393,7 +393,7 @@
   <PawnKindDef ParentName="MUGB_GoblinCombatBase">
     <defName>MUGB_GoblinKind_MedievalGunner</defName>
     <label>goblin gunner</label>
-    <combatPower>46</combatPower>
+    <combatPower>41</combatPower>
     <weaponMoney>450~900</weaponMoney>
     <weaponTags>
       <li>MUGB_GoblinGunpowderBasic</li>
@@ -450,7 +450,7 @@
   <PawnKindDef ParentName="MUGB_GoblinCombatBase">
     <defName>MUGB_GoblinKind_PrimitiveArcher</defName>
     <label>goblin archer</label>
-    <combatPower>38</combatPower>
+    <combatPower>34</combatPower>
     <weaponMoney>180~520</weaponMoney>
     <weaponTags><li>MUGB_PrimitiveArcherBow</li></weaponTags>
     <apparelMoney>120~260</apparelMoney>
@@ -466,7 +466,7 @@
   <PawnKindDef ParentName="MUGB_GoblinCombatBase">
     <defName>MUGB_GoblinKind_PrimitiveArcherMedievalGear</defName>
     <label>goblin archer</label>
-    <combatPower>43</combatPower>
+    <combatPower>39</combatPower>
     <weaponMoney>220~560</weaponMoney>
     <weaponTags><li>MUGB_PrimitiveArcherBow</li></weaponTags>
     <apparelMoney>280~430</apparelMoney>
@@ -502,7 +502,7 @@
   <PawnKindDef ParentName="MUGB_GoblinCombatBase">
     <defName>MUGB_GoblinKind_MedievalArcher</defName>
     <label>goblin medieval archer</label>
-    <combatPower>40</combatPower>
+    <combatPower>36</combatPower>
     <weaponMoney>300~520</weaponMoney>
     <weaponTags><li>MUGB_MedievalArcherBow</li></weaponTags>
     <apparelMoney>300~450</apparelMoney>
@@ -518,7 +518,7 @@
   <PawnKindDef ParentName="MUGB_GoblinCombatBase">
     <defName>MUGB_GoblinKind_MedievalRangedLine</defName>
     <label>goblin medieval ranged soldier</label>
-    <combatPower>45</combatPower>
+    <combatPower>40</combatPower>
     <weaponMoney>300~900</weaponMoney>
     <weaponTags><li>MUGB_MedievalRangedSquadWeapon</li></weaponTags>
     <apparelMoney>340~540</apparelMoney>

@@ -73,6 +73,8 @@ namespace MUGB.Patches
                 request.ColonistRelationChanceFactor = 0f;
             }
 
+            ReplaceStrangerInBlackForGoblinPlayer(ref request);
+
             XenotypeDef pawnKindXenotype = ForcedXenotypeForMugbPawnKind(request.KindDef);
             if (pawnKindXenotype != null)
             {
@@ -160,6 +162,37 @@ namespace MUGB.Patches
 
         private const string PlayerGoblinFactionDefName = "MUGB_PlayerGoblinFaction";
 
+        // 한국어 의도: 고블린 판의 맨인블랙(정착민 전멸 시 바닐라 StrangerInBlackJoin)을 검은 옷의 홉고블린으로 바꾼다.
+        // 조건은 셋 다 맞아야 한다. 하나라도 아니면 바닐라 맨인블랙이 그대로 나온다.
+        //   1) 요청 폰 종류가 바닐라 StrangerInBlack
+        //   2) 플레이어 세력이 MUGB_PlayerGoblinFaction (인간 세력 스타트는 여기서 걸러진다)
+        //   3) 생성되는 폰이 플레이어 세력 소속(합류하는 구세주)
+        // 바닐라 WandererJoin은 플레이어와 다른 이념을 주는데, 고블린 무리에 합류하는 구세주라 플레이어 주 이념으로 맞춘다.
+        private static void ReplaceStrangerInBlackForGoblinPlayer(ref PawnGenerationRequest request)
+        {
+            PawnKindDef goblinStranger = MUGBDefOf.MUGB_HobgoblinStrangerInBlack;
+            if (goblinStranger == null || request.KindDef == null || request.KindDef.defName != "StrangerInBlack")
+            {
+                return;
+            }
+
+            Faction player = Find.FactionManager?.OfPlayer;
+            if (player?.def == null
+                || player.def.defName != PlayerGoblinFactionDefName
+                || request.Faction != player)
+            {
+                return;
+            }
+
+            request.KindDef = goblinStranger;
+            request.ForcedXenotype = MUGBDefOf.MUGB_Hobgoblin;
+            Ideo playerIdeo = player.ideos?.PrimaryIdeo;
+            if (ModsConfig.IdeologyActive && playerIdeo != null)
+            {
+                request.FixedIdeo = playerIdeo;
+            }
+        }
+
         // 한국어 의도: 팩션이 고블린 제노타입만 뽑는 경우에도 성별을 미리 남성으로 고정합니다.
         //
         // 제노타입이 request.ForcedXenotype이 아니라 팩션의 xenotypeSet에서 정해지는 경로가 있습니다.
@@ -242,7 +275,8 @@ namespace MUGB.Patches
                 return MUGBDefOf.MUGB_Goblin;
             }
 
-            if (kindDef == MUGBDefOf.MUGB_HobgoblinBareBrawler)
+            if (kindDef == MUGBDefOf.MUGB_HobgoblinBareBrawler
+                || (kindDef != null && kindDef == MUGBDefOf.MUGB_HobgoblinStrangerInBlack))
             {
                 return MUGBDefOf.MUGB_Hobgoblin;
             }
@@ -1144,9 +1178,20 @@ namespace MUGB.Patches
         internal static bool IsSuppressedGoblinGrowthMoment(ChoiceLetter_GrowthMoment letter)
         {
             Pawn pawn = letter?.pawn;
-            return pawn != null
-                && GoblinUtility.IsGoblin(pawn)
-                && pawn.ageTracker.AgeBiologicalYears < GoblinAgeUtility.TeenAgeYears;
+            if (pawn == null || !GoblinUtility.IsGoblin(pawn))
+            {
+                return false;
+            }
+
+            if (pawn.ageTracker.AgeBiologicalYears < GoblinAgeUtility.TeenAgeYears)
+            {
+                return true;
+            }
+
+            // 한국어 의도: 13세 성장 편지(선택지를 MUGB가 0으로 막음)와 18세 성인 편지는 고를 게 없는 안내뿐입니다.
+            // 13세는 신분 선택 편지, 16·18세는 MUGB 성숙 메시지가 같은 시점을 이미 알리므로 중복을 끕니다.
+            // 선택지가 하나라도 있는 편지는 그대로 둡니다. 하프고블린은 IsGoblin이 아니라 영향이 없습니다.
+            return letter.traitChoiceCount <= 0 && letter.passionGainsCount <= 0;
         }
     }
 
@@ -2894,7 +2939,7 @@ namespace MUGB.Patches
                     : passionSkills.Count == 1
                     ? "MUGB_TeenMaturedWithPassion".Translate(pawn.LabelShortCap, boostedSkillLabel, passionLabels)
                     : "MUGB_TeenMatured".Translate(pawn.LabelShortCap, boostedSkillLabel);
-                Messages.Message(text, pawn, MessageTypeDefOf.PositiveEvent, historical: false);
+                Messages.Message(text, pawn, MessageTypeDefOf.PositiveEvent, historical: true);
             }
         }
 
@@ -2930,7 +2975,7 @@ namespace MUGB.Patches
                     : passionSkills.Count == 1
                     ? "MUGB_RapidMaturedWithPassion".Translate(pawn.LabelShortCap, boostedSkillLabel, passionLabels)
                     : "MUGB_RapidMatured".Translate(pawn.LabelShortCap, boostedSkillLabel);
-                Messages.Message(text, pawn, MessageTypeDefOf.PositiveEvent, historical: false);
+                Messages.Message(text, pawn, MessageTypeDefOf.PositiveEvent, historical: true);
             }
         }
 

@@ -15,7 +15,8 @@ namespace MUGB
     {
         Exile,
         StrandedSquad,
-        GoldenCaravan
+        GoldenCaravan,
+        HuntedToHunter
     }
 
     public sealed class ScenPart_MUGB_PlayerPawnsArriveAtEdge : ScenPart
@@ -86,8 +87,12 @@ namespace MUGB
                     arrivingPawns.Add(pawn);
                     spawnCellIndex++;
                 }
-                else if (!GenPlace.TryPlaceThing(thing, arrivalCell, map, ThingPlaceMode.Near))
+                else
                 {
+                    // 한국어 의도: 시작 물품은 여기서 바로 깔지 않고 맵 생성이 다 끝난 뒤
+                    // PostGameStart에서 폰 발치에 놓습니다. 이 시점 뒤에도 다른 모드의 생성 단계
+                    // (예: As Above, So Below의 지층 깎기)가 맵을 고쳐 쓰는데, 그때 가장자리에
+                    // 놓인 물품이 통째로 지워졌습니다. 폰은 그 모드가 구조해 주지만 물품은 아닙니다.
                     pendingStartingThings.Add(thing);
                 }
             }
@@ -100,10 +105,25 @@ namespace MUGB
                 return;
             }
 
+            RelocatePartyToEdgeIfMoved();
+
+            // 다른 모드가 폰을 옮겼을 수 있으니, 원래 잡아둔 지점보다 실제 폰 위치를 먼저 씁니다.
+            Pawn anchor = arrivingPawns.FirstOrDefault(p => p != null && p.Spawned && p.Map == arrivalMap);
+            IntVec3 dropCenter = anchor != null ? anchor.Position : walkInCenter;
+            int lostStartingThings = 0;
             for (int i = pendingStartingThings.Count - 1; i >= 0; i--)
             {
                 Thing thing = pendingStartingThings[i];
-                if (thing.Spawned || GenPlace.TryPlaceThing(thing, walkInCenter, arrivalMap, ThingPlaceMode.Near))
+                if (thing.Destroyed)
+                {
+                    Log.Warning($"[MUGB] Starting item {thing.def?.defName ?? "<unknown>"} was destroyed before it could be placed.");
+                    pendingStartingThings.RemoveAt(i);
+                    lostStartingThings++;
+                    continue;
+                }
+                if (thing.Spawned
+                    || GenPlace.TryPlaceThing(thing, dropCenter, arrivalMap, ThingPlaceMode.Near)
+                    || GenPlace.TryPlaceThing(thing, walkInCenter, arrivalMap, ThingPlaceMode.Near))
                 {
                     pendingStartingThings.RemoveAt(i);
                 }
@@ -133,12 +153,66 @@ namespace MUGB
                 pawn.jobs.StartJob(job, JobCondition.InterruptForced);
             }
 
-            int placedStartingThingGroups = expectedStartingThingGroups - pendingStartingThings.Count;
+            int placedStartingThingGroups = expectedStartingThingGroups - pendingStartingThings.Count - lostStartingThings;
             Log.Message($"[MUGB] Starting party placed with {arrivingPawns.Count} pawns and {placedStartingThingGroups}/{expectedStartingThingGroups} starting item groups.");
             arrivingPawns.Clear();
             pendingStartingThings.Clear();
             arrivalMap = null;
             walkInCenter = IntVec3.Invalid;
+        }
+
+        // 한국어 의도: As Above, So Below II는 맵 생성 끝에 지형을 "지표 띠"로 깎으면서, 띠 밖에 있던
+        // 플레이어 폰을 바닐라 시작 지점(대개 맵 중앙, 고대 유적 안일 때도 있음)으로 순간이동시킵니다.
+        // 그러면 가장자리에서 걸어 들어오는 연출이 깨지고 폰이 맵 한가운데서 "뿅" 하고 나타납니다.
+        // 그래서 맵 생성이 완전히 끝난 지금, 파티가 가장자리에서 떨어져 있으면 지금 지형 기준으로
+        // 걸어서 닿는 가장자리를 다시 골라 옮깁니다. 가장자리에 그대로 있으면 아무것도 하지 않습니다.
+        private const int EdgeTolerance = 8;
+
+        private void RelocatePartyToEdgeIfMoved()
+        {
+            Map map = arrivalMap;
+            List<Pawn> party = arrivingPawns.Where(p => p != null && p.Spawned && p.Map == map).ToList();
+            if (party.Count == 0)
+            {
+                return;
+            }
+
+            // 한 명만 구조돼 옮겨진 경우도 있으므로, 가장자리에서 떨어진 폰을 기준으로 삼습니다.
+            Pawn anchor = party.FirstOrDefault(p => EdgeDistance(p.Position, map) > EdgeTolerance);
+            if (anchor == null)
+            {
+                return;
+            }
+
+            TraverseParms traverse = TraverseParms.For(TraverseMode.PassDoors);
+            bool CanWalkInFrom(IntVec3 cell)
+            {
+                return map.reachability.CanReach(cell, anchor.Position, PathEndMode.OnCell, traverse)
+                    && NearbyStandableCells(cell, map, party.Count).Count >= party.Count;
+            }
+
+            if (!RCellFinder.TryFindRandomPawnEntryCell(out IntVec3 edgeCell, map, 1f, false, CanWalkInFrom)
+                && !RCellFinder.TryFindRandomPawnEntryCell(out edgeCell, map, 1f, true, CanWalkInFrom))
+            {
+                Log.Warning("[MUGB] The starting party was moved away from the map edge by another mod, and no reachable edge was found to move it back.");
+                return;
+            }
+
+            List<IntVec3> cells = NearbyStandableCells(edgeCell, map, party.Count);
+            for (int i = 0; i < party.Count; i++)
+            {
+                Pawn pawn = party[i];
+                pawn.Position = cells[Math.Min(i, cells.Count - 1)];
+                pawn.Notify_Teleported(endCurrentJob: true, resetTweenedPos: true);
+            }
+
+            walkInCenter = FindWalkInCenter(edgeCell, map);
+            Log.Message($"[MUGB] Moved the starting party back to the map edge at {edgeCell} after another mod relocated it.");
+        }
+
+        private static int EdgeDistance(IntVec3 cell, Map map)
+        {
+            return Math.Min(Math.Min(cell.x, map.Size.x - 1 - cell.x), Math.Min(cell.z, map.Size.z - 1 - cell.z));
         }
 
         private static List<IntVec3> NearbyStandableCells(IntVec3 center, Map map, int required)
@@ -251,6 +325,17 @@ namespace MUGB
         private int villageRectMaxZ = -1;
         private List<Pawn> villageResidents = new List<Pawn>();
 
+        // '사냥감에서 사냥꾼으로' 전용 상태입니다.
+        // 습격 3회는 시작 틱 기준 고정 날짜에 한 번씩만 옵니다. 매 틱 하는 일은
+        // 정수 비교 한 번뿐이고, 실제 계산은 다음 습격 시점에만 돕니다.
+        private int huntedStartTick = -1;
+        private int huntedWaveIndex;
+        private int huntedNextWaveTick = -1;
+        private bool huntedSlaveHandled;
+
+        // 척후 2일차, 고블린 사냥꾼 5일차, 배신당한 고블린 무리 6일차.
+        private static readonly int[] HuntedWaveDays = { 2, 5, 6 };
+
         private const int VillageCheckInterval = 250;
         private const int CurrentVillageFogVersion = 2;
 
@@ -280,6 +365,10 @@ namespace MUGB
             Scribe_Values.Look(ref villageRectMaxX, "villageRectMaxX", -1);
             Scribe_Values.Look(ref villageRectMaxZ, "villageRectMaxZ", -1);
             Scribe_Collections.Look(ref villageResidents, "villageResidents", LookMode.Reference);
+            Scribe_Values.Look(ref huntedStartTick, "huntedStartTick", -1);
+            Scribe_Values.Look(ref huntedWaveIndex, "huntedWaveIndex");
+            Scribe_Values.Look(ref huntedNextWaveTick, "huntedNextWaveTick", -1);
+            Scribe_Values.Look(ref huntedSlaveHandled, "huntedSlaveHandled");
             if (Scribe.mode == LoadSaveMode.PostLoadInit)
             {
                 villageResidents ??= new List<Pawn>();
@@ -298,6 +387,15 @@ namespace MUGB
                 && GoblinUtility.IsGoblin(pawn))
             {
                 EquipStrandedCandidate(pawn);
+            }
+            else if (scenarioKind == MUGBStartScenarioKind.HuntedToHunter
+                && context == PawnGenerationContext.PlayerStarter
+                && GoblinUtility.IsGoblin(pawn))
+            {
+                // 시작 화면에서도 갑옷 차림이 보이도록 생성 시점에 입힙니다.
+                // 무기는 정해진 4종을 나눠 줘야 해서 게임 시작 때 지급합니다.
+                ResetCombatLoadout(pawn);
+                WearSquadArmor(pawn, GoblinUtility.IsHobgoblin(pawn));
             }
         }
 
@@ -347,6 +445,30 @@ namespace MUGB
                 };
             }
 
+            if (scenarioKind == MUGBStartScenarioKind.HuntedToHunter)
+            {
+                if (!huntedSlaveHandled)
+                {
+                    // 시작 노예는 한 번만 시도합니다. 실패해도 다시 만들지 않아
+                    // 불러오기마다 노예가 늘어나는 일이 없습니다.
+                    huntedSlaveHandled = true;
+                    try
+                    {
+                        SpawnHuntedSlave();
+                    }
+                    catch (Exception ex)
+                    {
+                        Log.Error("[MUGB] Starting slave could not be created. The scenario will continue without her.\n" + ex);
+                    }
+                }
+                if (huntedStartTick < 0)
+                {
+                    huntedStartTick = now;
+                    huntedWaveIndex = 0;
+                    huntedNextWaveTick = now + HuntedWaveDays[0] * GenDate.TicksPerDay;
+                }
+            }
+
             if (scenarioKind == MUGBStartScenarioKind.StrandedSquad && forcedReturnTick < 0)
             {
                 forcedReturnTick = now + Rand.RangeInclusive(10, 15) * GenDate.TicksPerDay;
@@ -363,6 +485,15 @@ namespace MUGB
         public override void Tick()
         {
             int now = Find.TickManager.TicksGame;
+            if (scenarioKind == MUGBStartScenarioKind.HuntedToHunter)
+            {
+                // 습격이 다 끝나면 huntedNextWaveTick이 -1이 되어 이후로는 비교 한 번으로 끝납니다.
+                if (huntedNextWaveTick >= 0 && now >= huntedNextWaveTick)
+                {
+                    ExecuteNextHuntedWave();
+                }
+                return;
+            }
             if (scenarioKind == MUGBStartScenarioKind.StrandedSquad
                 && villageFogVersion < CurrentVillageFogVersion)
             {
@@ -417,6 +548,7 @@ namespace MUGB
             {
                 MUGBStartScenarioKind.Exile => "MUGB_ExileStartText".Translate(),
                 MUGBStartScenarioKind.StrandedSquad => "MUGB_StrandedStartText".Translate(),
+                MUGBStartScenarioKind.HuntedToHunter => "MUGB_HuntedStartText".Translate(),
                 _ => "MUGB_GoldenStartText".Translate()
             };
         }
@@ -465,6 +597,9 @@ namespace MUGB
                     break;
                 case MUGBStartScenarioKind.GoldenCaravan:
                     EquipGoldenCaravan(pawns);
+                    break;
+                case MUGBStartScenarioKind.HuntedToHunter:
+                    EquipHuntedSquad(pawns);
                     break;
             }
         }
@@ -517,6 +652,20 @@ namespace MUGB
         {
             bool hob = GoblinUtility.IsHobgoblin(pawn);
             ResetCombatLoadout(pawn);
+            WearSquadArmor(pawn, hob);
+
+            ThingDef weapon = RandomDef(
+                "MUGB_GoblinMusket",
+                "MUGB_GoblinCrossbow",
+                "MUGB_GoblinSpear",
+                "MUGB_GoblinCurvedBlade",
+                "MUGB_GoblinMachete");
+            Equip(pawn, weapon, hob ? QualityCategory.Good : QualityCategory.Normal);
+        }
+
+        // 낙오 분대와 '사냥감에서 사냥꾼으로'가 같이 쓰는 대충 걸친 분대 갑옷입니다.
+        private static void WearSquadArmor(Pawn pawn, bool hob)
+        {
             WearGoblinUnderlayer(pawn, hob ? QualityCategory.Normal : QualityCategory.Poor);
             Wear(pawn,
                 hob
@@ -534,14 +683,287 @@ namespace MUGB
                     hob ? QualityCategory.Normal : QualityCategory.Poor,
                     Rand.Range(0.55f, 0.90f));
             }
+        }
 
-            ThingDef weapon = RandomDef(
-                "MUGB_GoblinMusket",
-                "MUGB_GoblinCrossbow",
-                "MUGB_GoblinSpear",
-                "MUGB_GoblinCurvedBlade",
-                "MUGB_GoblinMachete");
-            Equip(pawn, weapon, hob ? QualityCategory.Good : QualityCategory.Normal);
+        private static void EquipHuntedSquad(List<Pawn> pawns)
+        {
+            // 석궁·장궁·창은 셋에게 하나씩 쥐여주고, 칼류 하나는 여분으로 발치에 둡니다.
+            string[] weapons = { "MUGB_GoblinCrossbow", "Bow_Great", "MUGB_GoblinSpear" };
+            for (int i = 0; i < pawns.Count; i++)
+            {
+                Pawn pawn = pawns[i];
+                if (pawn.apparel == null || pawn.apparel.WornApparelCount < 2)
+                {
+                    ResetCombatLoadout(pawn);
+                    WearSquadArmor(pawn, GoblinUtility.IsHobgoblin(pawn));
+                }
+                if (i < weapons.Length)
+                {
+                    Equip(pawn, DefDatabase<ThingDef>.GetNamedSilentFail(weapons[i]), QualityCategory.Normal);
+                }
+            }
+
+            ThingDef blade = RandomDef("MUGB_GoblinDagger", "MUGB_GoblinCurvedBlade", "MUGB_GoblinMachete", "MUGB_GoblinCleaver");
+            SpawnNear(pawns[0], MakeThing(blade, QualityCategory.Normal));
+        }
+
+        private void SpawnHuntedSlave()
+        {
+            // 노예 상태와 노예 목줄·몸싸개는 모두 Ideology 기능입니다.
+            // DLC가 없으면 억지로 죄수 등으로 바꾸지 않고 그냥 생략합니다.
+            if (!ModsConfig.IdeologyActive)
+            {
+                Log.Message("[MUGB] Ideology is not active, so the starting slave was skipped.");
+                return;
+            }
+
+            PawnKindDef kind = DefDatabase<PawnKindDef>.GetNamedSilentFail("MUGB_StartHuntedSlave");
+            Pawn anchor = Find.Maps
+                .SelectMany(map => map.mapPawns.FreeColonistsSpawned)
+                .FirstOrDefault(GoblinUtility.IsGoblin);
+            if (kind == null || anchor?.Map == null)
+            {
+                Log.Warning("[MUGB] Starting slave could not find her PawnKind or a goblin to follow.");
+                return;
+            }
+
+            Map map = anchor.Map;
+            List<TraitDef> forcedTraits = new[] { "MGB_Feminine", "Delicate" }
+                .Select(DefDatabase<TraitDef>.GetNamedSilentFail)
+                .Where(def => def != null)
+                .ToList();
+            float age = Rand.Range(18f, 20.9f);
+            // 원래 소속은 상단에 정보를 받은 고블린 사냥꾼으로 둡니다. 반란해 도망치면 그쪽으로 갑니다.
+            Faction origin = FindHunterFaction();
+            PawnGenerationRequest request = new PawnGenerationRequest(
+                kind,
+                origin,
+                PawnGenerationContext.NonPlayer,
+                map.Tile,
+                forceGenerateNewPawn: true,
+                canGeneratePawnRelations: false,
+                fixedBiologicalAge: age,
+                fixedChronologicalAge: age,
+                fixedGender: Gender.Female,
+                forcedTraits: forcedTraits,
+                developmentalStages: DevelopmentalStage.Adult,
+                dontGiveWeapon: true,
+                // 사냥꾼 세력의 제노타입 비율을 따르지 않고 일반 인간으로 고정합니다.
+                forcedXenotype: ModsConfig.BiotechActive ? XenotypeDefOf.Baseliner : null);
+            Pawn slave = PawnGenerator.GeneratePawn(request);
+
+            // 체형은 여성형이나 마른 체형 중 하나로 고정합니다. 옷을 입히기 전에 바꿔야
+            // 옷 그래픽도 그 체형으로 잡힙니다.
+            if (slave.story != null)
+            {
+                slave.story.bodyType = Rand.Bool ? BodyTypeDefOf.Female : BodyTypeDefOf.Thin;
+            }
+
+            // 상단에 끌려다니던 포로라 손에 익은 기술이 거의 없습니다.
+            if (slave.skills != null)
+            {
+                foreach (SkillRecord skill in slave.skills.skills)
+                {
+                    if (!skill.TotallyDisabled)
+                    {
+                        skill.Level = Math.Min(skill.Level, Rand.RangeInclusive(0, 3));
+                        skill.xpSinceLastLevel = 0f;
+                    }
+                }
+            }
+
+            // 옷은 바닐라 몸싸개(Apparel_TribalA)와 노예 목줄만 고정으로 입힙니다. 노예 구속구는 쓰지 않습니다.
+            ResetCombatLoadout(slave);
+            Wear(slave, DefDatabase<ThingDef>.GetNamedSilentFail("Apparel_TribalA"), QualityCategory.Poor, Rand.Range(0.6f, 0.85f));
+            Wear(slave, DefDatabase<ThingDef>.GetNamedSilentFail("Apparel_Collar"), QualityCategory.Poor, Rand.Range(0.6f, 0.85f));
+
+            IntVec3 cell = CellFinder.RandomClosewalkCellNear(anchor.Position, map, 3);
+            GenSpawn.Spawn(slave, cell, map, Rot4.Random);
+            // 생성 후 체형을 바꿨으니 몸·옷 그래픽을 새 체형으로 다시 그리게 합니다.
+            slave.Drawer?.renderer?.SetAllGraphicsDirty();
+            slave.guest.SetGuestStatus(Faction.OfPlayer, GuestStatus.Slave);
+            // 노예 상태로 바뀐 뒤에 필요 욕구를 다시 붙여야 억압 수치가 생깁니다.
+            slave.needs?.AddOrRemoveNeedsAsAppropriate();
+            Need_Suppression suppression = slave.needs?.TryGetNeed<Need_Suppression>();
+            if (suppression != null)
+            {
+                suppression.CurLevel = suppression.MaxLevel;
+            }
+
+            // 고블린들과 같은 곳으로 걸어 들어오게 합니다.
+            IntVec3 destination = anchor.CurJob != null && anchor.CurJob.targetA.Cell.IsValid
+                ? anchor.CurJob.targetA.Cell
+                : anchor.Position;
+            destination = CellFinder.RandomClosewalkCellNear(destination, map, 2);
+            if (destination.IsValid && destination != slave.Position
+                && map.reachability.CanReach(slave.Position, destination, PathEndMode.OnCell, TraverseParms.For(slave)))
+            {
+                Job job = JobMaker.MakeJob(JobDefOf.Goto, destination);
+                job.locomotionUrgency = LocomotionUrgency.Walk;
+                slave.jobs.StartJob(job, JobCondition.InterruptForced);
+            }
+        }
+
+        private void ExecuteNextHuntedWave()
+        {
+            // 먼저 다음 단계로 넘겨 둡니다. 습격 생성이 예외로 실패해도
+            // 같은 습격을 매 틱 다시 시도하며 로그를 쏟아내지 않습니다.
+            int wave = huntedWaveIndex;
+            huntedWaveIndex++;
+            huntedNextWaveTick = huntedWaveIndex < HuntedWaveDays.Length
+                ? huntedStartTick + HuntedWaveDays[huntedWaveIndex] * GenDate.TicksPerDay
+                : -1;
+
+            Map map = Find.AnyPlayerHomeMap;
+            if (map == null)
+            {
+                Log.Warning("[MUGB] Hunted scenario wave was skipped because there is no player home map.");
+                return;
+            }
+
+            try
+            {
+                switch (wave)
+                {
+                    case 0:
+                        SpawnHuntedScout(map);
+                        break;
+                    case 1:
+                        SpawnHuntedHunters(map);
+                        break;
+                    case 2:
+                        SpawnHuntedGoblinHorde(map);
+                        break;
+                }
+            }
+            catch (Exception ex)
+            {
+                Log.Error($"[MUGB] Hunted scenario wave {wave} failed and will not be retried.\n" + ex);
+            }
+        }
+
+        private static void SpawnHuntedScout(Map map)
+        {
+            Faction faction = FindHunterFaction();
+            PawnKindDef kind = DefDatabase<PawnKindDef>.GetNamedSilentFail("MUGB_HumanKind_GoblinHunterScout");
+            if (faction == null || kind == null)
+            {
+                Log.Warning("[MUGB] Hunted scout could not find the hunter faction or PawnKind.");
+                return;
+            }
+            EnsureHostile(faction);
+            List<Pawn> scouts = SpawnAssaultGroup(map, faction, new[] { kind });
+            Find.LetterStack.ReceiveLetter("MUGB_HuntedScoutLabel".Translate(), "MUGB_HuntedScoutText".Translate(), LetterDefOf.ThreatSmall, scouts.FirstOrDefault());
+        }
+
+        private static void SpawnHuntedHunters(Map map)
+        {
+            Faction faction = FindHunterFaction();
+            PawnKindDef captor = DefDatabase<PawnKindDef>.GetNamedSilentFail("MUGB_HumanKind_GoblinHunterCaptor");
+            List<PawnKindDef> shooters = new[]
+                {
+                    "MUGB_HumanKind_GoblinHunter",
+                    "MUGB_HumanKind_GoblinHunterCrossbowman",
+                    "MUGB_HumanKind_GoblinHunterMusketeer"
+                }
+                .Select(DefDatabase<PawnKindDef>.GetNamedSilentFail)
+                .Where(def => def != null)
+                .ToList();
+            if (faction == null || (captor == null && shooters.Count == 0))
+            {
+                Log.Warning("[MUGB] Hunted hunter raid could not find the hunter faction or PawnKinds.");
+                return;
+            }
+
+            // 포획조를 하나 끼워 '잡아가러 온' 느낌을 줍니다. 5명이면 포획조가 둘입니다.
+            int count = Rand.RangeInclusive(3, 5);
+            List<PawnKindDef> kinds = new List<PawnKindDef>();
+            int captorCount = captor == null ? 0 : (count >= 5 ? 2 : 1);
+            for (int i = 0; i < captorCount; i++)
+            {
+                kinds.Add(captor);
+            }
+            while (kinds.Count < count)
+            {
+                kinds.Add(shooters.Count > 0 ? shooters.RandomElement() : captor);
+            }
+
+            EnsureHostile(faction);
+            List<Pawn> hunters = SpawnAssaultGroup(map, faction, kinds);
+            Find.LetterStack.ReceiveLetter("MUGB_HuntedHuntersLabel".Translate(), "MUGB_HuntedHuntersText".Translate(hunters.Count), LetterDefOf.ThreatBig, hunters.FirstOrDefault());
+        }
+
+        private static void SpawnHuntedGoblinHorde(Map map)
+        {
+            Faction faction = FindBetrayedGoblinFaction();
+            List<PawnKindDef> pool = new[]
+                {
+                    "MUGB_GoblinKind_MedievalLowSoldier",
+                    "MUGB_GoblinKind_MedievalFootman",
+                    "MUGB_GoblinKind_MedievalSpear",
+                    "MUGB_GoblinKind_MedievalArcher"
+                }
+                .Select(DefDatabase<PawnKindDef>.GetNamedSilentFail)
+                .Where(def => def != null)
+                .ToList();
+            if (faction == null || pool.Count == 0)
+            {
+                Log.Warning("[MUGB] Hunted goblin horde could not find a goblin faction or medieval PawnKinds.");
+                return;
+            }
+
+            int count = Rand.RangeInclusive(3, 4);
+            List<PawnKindDef> kinds = new List<PawnKindDef>();
+            for (int i = 0; i < count; i++)
+            {
+                kinds.Add(pool.RandomElement());
+            }
+
+            EnsureHostile(faction);
+            List<Pawn> goblins = SpawnAssaultGroup(map, faction, kinds);
+            Find.LetterStack.ReceiveLetter("MUGB_HuntedHordeLabel".Translate(), "MUGB_HuntedHordeText".Translate(goblins.Count), LetterDefOf.ThreatBig, goblins.FirstOrDefault());
+        }
+
+        private static Faction FindHunterFaction()
+        {
+            FactionManager manager = Find.FactionManager;
+            if (manager == null)
+            {
+                return null;
+            }
+            Faction hunters = MUGBDefOf.MUGB_GoblinHunters != null ? manager.FirstFactionOfDef(MUGBDefOf.MUGB_GoblinHunters) : null;
+            if (hunters != null && !hunters.defeated)
+            {
+                return hunters;
+            }
+            // 사냥꾼 세력이 없는 세계라면 적대적인 인간 세력 아무나 대신 보냅니다.
+            return manager.AllFactionsVisible
+                .Where(f => f != null
+                    && !f.IsPlayer
+                    && !f.defeated
+                    && !f.def.hidden
+                    && f.def.humanlikeFaction
+                    && f.HostileTo(Faction.OfPlayer)
+                    && !MGBFactionInjectionComponent.IsGoblinFaction(f))
+                .RandomElementWithFallback();
+        }
+
+        private static Faction FindBetrayedGoblinFaction()
+        {
+            // 원래 무리는 중세 고블린 세력을 우선합니다. 이미 적대인 세력을 먼저 고르고,
+            // 없을 때만 우호 세력을 적대로 돌립니다.
+            FactionDef[] preferred =
+            {
+                MUGBDefOf.MUGB_GoblinSavageMedieval,
+                MUGBDefOf.MUGB_GoblinCivilMedieval,
+                MUGBDefOf.MUGB_GoblinTribe,
+                MUGBDefOf.MUGB_GoblinCivilTribe
+            };
+            List<Faction> candidates = Find.FactionManager.AllFactionsListForReading
+                .Where(f => f != null && !f.IsPlayer && !f.defeated && !f.def.hidden && Array.IndexOf(preferred, f.def) >= 0)
+                .OrderBy(f => Array.IndexOf(preferred, f.def))
+                .ToList();
+            return candidates.FirstOrDefault(f => f.HostileTo(Faction.OfPlayer)) ?? candidates.FirstOrDefault();
         }
 
         private static void EquipGoldenCaravan(List<Pawn> pawns)

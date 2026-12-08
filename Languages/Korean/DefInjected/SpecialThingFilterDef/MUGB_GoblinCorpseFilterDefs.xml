@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<LanguageData>
+
+  <MUGB_AllowCorpsesGoblin.label>고블린 시체 허용</MUGB_AllowCorpsesGoblin.label>
+  <MUGB_AllowCorpsesGoblin.description>고블린과 홉고블린의 시체를 허용합니다.</MUGB_AllowCorpsesGoblin.description>
+
+  <MUGB_AllowCorpsesNonGoblinHumanlike.label>고블린이 아닌 인간형 시체 허용</MUGB_AllowCorpsesNonGoblinHumanlike.label>
+  <MUGB_AllowCorpsesNonGoblinHumanlike.description>고블린이나 홉고블린이 아닌 인간형의 시체를 허용합니다.</MUGB_AllowCorpsesNonGoblinHumanlike.description>
+
+</LanguageData>

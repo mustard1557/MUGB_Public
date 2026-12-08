@@ -176,9 +176,10 @@
       <Mass>0.10</Mass>
       <ArmorRating_Sharp>0.02</ArmorRating_Sharp>
       <ArmorRating_Blunt>0.01</ArmorRating_Blunt>
-      <Insulation_Cold>12</Insulation_Cold>
+      <Insulation_Cold>15</Insulation_Cold>
       <Insulation_Heat>2</Insulation_Heat>
       <StuffEffectMultiplierArmor>0.04</StuffEffectMultiplierArmor>
+      <StuffEffectMultiplierInsulation_Cold>0.35</StuffEffectMultiplierInsulation_Cold>
     </statBases>
     <apparel>
       <bodyPartGroups>
@@ -215,9 +216,10 @@
       <ArmorRating_Sharp>0.04</ArmorRating_Sharp>
       <ArmorRating_Blunt>0.02</ArmorRating_Blunt>
       <ArmorRating_Heat>0.01</ArmorRating_Heat>
-      <Insulation_Cold>17</Insulation_Cold>
+      <Insulation_Cold>22</Insulation_Cold>
       <Insulation_Heat>4</Insulation_Heat>
       <StuffEffectMultiplierArmor>0.06</StuffEffectMultiplierArmor>
+      <StuffEffectMultiplierInsulation_Cold>0.40</StuffEffectMultiplierInsulation_Cold>
     </statBases>
     <apparel>
       <bodyPartGroups>
@@ -350,7 +352,7 @@
       <ArmorRating_Sharp>0.16</ArmorRating_Sharp>
       <ArmorRating_Blunt>0.08</ArmorRating_Blunt>
       <ArmorRating_Heat>0.04</ArmorRating_Heat>
-      <Insulation_Cold>5</Insulation_Cold>
+      <Insulation_Cold>7</Insulation_Cold>
     </statBases>
     <equippedStatOffsets>
       <MoveSpeed>-0.06</MoveSpeed>
@@ -392,7 +394,7 @@
       <ArmorRating_Sharp>0.18</ArmorRating_Sharp>
       <ArmorRating_Blunt>0.10</ArmorRating_Blunt>
       <ArmorRating_Heat>0.00</ArmorRating_Heat>
-      <Insulation_Cold>5</Insulation_Cold>
+      <Insulation_Cold>7</Insulation_Cold>
     </statBases>
     <equippedStatOffsets>
       <MoveSpeed>-0.08</MoveSpeed>
@@ -434,7 +436,7 @@
       <ArmorRating_Sharp>0.24</ArmorRating_Sharp>
       <ArmorRating_Blunt>0.13</ArmorRating_Blunt>
       <ArmorRating_Heat>0.00</ArmorRating_Heat>
-      <Insulation_Cold>5</Insulation_Cold>
+      <Insulation_Cold>7</Insulation_Cold>
     </statBases>
     <equippedStatOffsets>
       <MoveSpeed>-0.11</MoveSpeed>
@@ -476,7 +478,7 @@
       <MaxHitPoints>180</MaxHitPoints>
       <Mass>4.2</Mass>
       <WorkToMake>15600</WorkToMake>
-      <Insulation_Cold>5</Insulation_Cold>
+      <Insulation_Cold>7</Insulation_Cold>
       <StuffEffectMultiplierArmor>0.58</StuffEffectMultiplierArmor>
       <StuffEffectMultiplierInsulation_Cold>0.10</StuffEffectMultiplierInsulation_Cold>
       <StuffEffectMultiplierInsulation_Heat>0.00</StuffEffectMultiplierInsulation_Heat>
@@ -522,7 +524,7 @@
       <MaxHitPoints>190</MaxHitPoints>
       <Mass>3.6</Mass>
       <WorkToMake>16000</WorkToMake>
-      <Insulation_Cold>1</Insulation_Cold>
+      <Insulation_Cold>3</Insulation_Cold>
       <StuffEffectMultiplierArmor>0.70</StuffEffectMultiplierArmor>
       <StuffEffectMultiplierInsulation_Cold>0.18</StuffEffectMultiplierInsulation_Cold>
       <StuffEffectMultiplierInsulation_Heat>0.00</StuffEffectMultiplierInsulation_Heat>
@@ -566,7 +568,7 @@
       <MaxHitPoints>210</MaxHitPoints>
       <Mass>5.0</Mass>
       <WorkToMake>16400</WorkToMake>
-      <Insulation_Cold>5</Insulation_Cold>
+      <Insulation_Cold>7</Insulation_Cold>
       <StuffEffectMultiplierArmor>0.62</StuffEffectMultiplierArmor>
       <StuffEffectMultiplierInsulation_Cold>0.24</StuffEffectMultiplierInsulation_Cold>
       <StuffEffectMultiplierInsulation_Heat>0.04</StuffEffectMultiplierInsulation_Heat>
@@ -612,7 +614,7 @@
       <MaxHitPoints>250</MaxHitPoints>
       <Mass>6.4</Mass>
       <WorkToMake>18800</WorkToMake>
-      <Insulation_Cold>1</Insulation_Cold>
+      <Insulation_Cold>4</Insulation_Cold>
       <StuffEffectMultiplierArmor>0.77</StuffEffectMultiplierArmor>
       <StuffEffectMultiplierInsulation_Cold>0.35</StuffEffectMultiplierInsulation_Cold>
       <StuffEffectMultiplierInsulation_Heat>0.02</StuffEffectMultiplierInsulation_Heat>
@@ -660,7 +662,7 @@
       <MaxHitPoints>230</MaxHitPoints>
       <Mass>5.4</Mass>
       <WorkToMake>17600</WorkToMake>
-      <Insulation_Cold>5</Insulation_Cold>
+      <Insulation_Cold>7</Insulation_Cold>
       <StuffEffectMultiplierArmor>0.72</StuffEffectMultiplierArmor>
       <StuffEffectMultiplierInsulation_Cold>0.28</StuffEffectMultiplierInsulation_Cold>
       <StuffEffectMultiplierInsulation_Heat>0.02</StuffEffectMultiplierInsulation_Heat>
@@ -707,7 +709,7 @@
       <MaxHitPoints>170</MaxHitPoints>
       <Mass>3.8</Mass>
       <WorkToMake>13600</WorkToMake>
-      <Insulation_Cold>1</Insulation_Cold>
+      <Insulation_Cold>3</Insulation_Cold>
       <StuffEffectMultiplierArmor>0.63</StuffEffectMultiplierArmor>
       <StuffEffectMultiplierInsulation_Cold>0.18</StuffEffectMultiplierInsulation_Cold>
       <StuffEffectMultiplierInsulation_Heat>0.00</StuffEffectMultiplierInsulation_Heat>
@@ -753,7 +755,7 @@
       <MaxHitPoints>200</MaxHitPoints>
       <Mass>4.6</Mass>
       <WorkToMake>15200</WorkToMake>
-      <Insulation_Cold>1</Insulation_Cold>
+      <Insulation_Cold>3</Insulation_Cold>
       <StuffEffectMultiplierArmor>0.70</StuffEffectMultiplierArmor>
       <StuffEffectMultiplierInsulation_Cold>0.24</StuffEffectMultiplierInsulation_Cold>
       <StuffEffectMultiplierInsulation_Heat>0.02</StuffEffectMultiplierInsulation_Heat>

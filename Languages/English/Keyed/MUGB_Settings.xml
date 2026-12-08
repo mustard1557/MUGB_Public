@@ -1,5 +1,16 @@
 ﻿<?xml version="1.0" encoding="utf-8" ?>
 <LanguageData>
+  <MUGB_SettingsTabAppearance>Appearance</MUGB_SettingsTabAppearance>
+  <MUGB_SettingsTabCombat>Combat &amp; gear</MUGB_SettingsTabCombat>
+  <MUGB_SettingsTabRaids>Raids &amp; storyteller</MUGB_SettingsTabRaids>
+  <MUGB_SettingsTabReproduction>Reproduction</MUGB_SettingsTabReproduction>
+  <MUGB_SettingsTabTraits>Traits</MUGB_SettingsTabTraits>
+  <MUGB_SettingsTabMisc>Misc</MUGB_SettingsTabMisc>
+  <MUGB_SettingsSectionVisual>Visual tuning</MUGB_SettingsSectionVisual>
+  <MUGB_SettingsSectionGear>Goblin gear</MUGB_SettingsSectionGear>
+  <MUGB_SettingsSectionPawnLoss>Colonist loss adaptation</MUGB_SettingsSectionPawnLoss>
+  <MUGB_SettingsSectionGrowth>Growth</MUGB_SettingsSectionGrowth>
+  <MUGB_SettingsSectionBirthLimits>Birth limits</MUGB_SettingsSectionBirthLimits>
   <MUGB_SettingsOpenVisualTuning>Open visual tuning</MUGB_SettingsOpenVisualTuning>
   <MUGB_SettingsEnableDraftedWeaponPoseOffsetsLabel>Use drafted goblin weapon pose adjustments</MUGB_SettingsEnableDraftedWeaponPoseOffsetsLabel>
   <MUGB_SettingsEnableDraftedWeaponPoseOffsetsDesc>When disabled, drafted pawns at rest use vanilla weapon positioning. Attack poses, spear thrusts, throws and charges are unchanged.</MUGB_SettingsEnableDraftedWeaponPoseOffsetsDesc>
@@ -10,8 +21,13 @@
   <MUGB_SettingsStorytellerHeader>Storyteller</MUGB_SettingsStorytellerHeader>
   <MUGB_SettingsPassingGroupFrequencyLabel>Passing group frequency: {0}%</MUGB_SettingsPassingGroupFrequencyLabel>
   <MUGB_SettingsPassingGroupFrequencyDesc>Adjusts the frequency of traveler groups and MUGB wandering beggars. Kim Deok-pal produces them slightly more often.</MUGB_SettingsPassingGroupFrequencyDesc>
+  <MUGB_SettingsBeggarTravelerShareLabel>Traveler share - beggars: {0}%</MUGB_SettingsBeggarTravelerShareLabel>
+  <MUGB_SettingsHostileTravelerShareLabel>Traveler share - hostile travelers: {0}%</MUGB_SettingsHostileTravelerShareLabel>
+  <MUGB_SettingsHostileCaravanShareLabel>Traveler share - hostile trade caravans: {0}%</MUGB_SettingsHostileCaravanShareLabel>
+  <MUGB_SettingsHostileMarchShareLabel>Traveler share - hostile warband marches: {0}%</MUGB_SettingsHostileMarchShareLabel>
+  <MUGB_SettingsTravelerShareDesc>Only applies with a goblin faction start or Kim Deok-pal. The remaining {0}% are vanilla travelers (non-hostile factions). Hostile groups come from hostile human factions and pass by without attacking first. Hostile caravans: after day 6, 4-day cooldown. Hostile marches: 70% of raid points (at least 220), after day 8, 3-day cooldown, and they turn into a normal raid if touched. A roll that lands on a cooldown becomes a vanilla traveler group instead. Vanilla trade caravans and Hospitality guests are unaffected.</MUGB_SettingsTravelerShareDesc>
   <MUGB_SettingsPawnLossAdaptationButton>Pawn-loss raid adaptation: {0}%</MUGB_SettingsPawnLossAdaptationButton>
-  <MUGB_SettingsPawnLossAdaptationDescription>0%: no colonist-loss raid relief. 50%: half vanilla relief. 100%: vanilla.</MUGB_SettingsPawnLossAdaptationDescription>
+  <MUGB_SettingsPawnLossAdaptationDescription>How much raid relief colonist and slave losses provide (5% steps). 0%: no relief. 50%: half vanilla relief. 100%: vanilla. Downing applies 10 percentage points less. Kim Deok-pal uses its own value below instead of this one.</MUGB_SettingsPawnLossAdaptationDescription>
   <MUGB_SettingsRaidsHeader>Raids</MUGB_SettingsRaidsHeader>
   <MUGB_SettingsEnableGoblinSquadSystemLabel>Enable goblin squad raid composition</MUGB_SettingsEnableGoblinSquadSystemLabel>
   <MUGB_SettingsEnableGoblinSquadSystemDesc>Uses squad templates to compose regular goblin raids while preserving their selected raid strategy and arrival mode.</MUGB_SettingsEnableGoblinSquadSystemDesc>

@@ -14,8 +14,11 @@
     <iconPath>UI/Icons/MGB_childrenofBlinia128</iconPath>
     <impact>1</impact>
     <randomizationSelectionWeightFactor>0</randomizationSelectionWeightFactor>
+    <!-- KO intent: 식인 접시(CannibalPlatter)를 넣으면 바닐라가 식인 축제 의례와 식인 접시 건물을 연다
+         (Cannibal 밈과 같은 경로). 식인 밈이 없어도 고블린 이념이면 고를 수 있다. -->
     <consumableBuildings>
       <li>SacrificialFlag</li>
+      <li>CannibalPlatter</li>
     </consumableBuildings>
     <requireOne>
       <li>
@@ -86,6 +89,10 @@
       <li>GroupRelation</li>
       <li>SupremacistIndividualist</li>
     </exclusionTags>
+    <!-- KO intent: 식인 축제 해금(블리니아의 자손들과 같은 이유). -->
+    <consumableBuildings>
+      <li>CannibalPlatter</li>
+    </consumableBuildings>
     <requireOne>
       <li>
         <li>Slavery_Acceptable</li>

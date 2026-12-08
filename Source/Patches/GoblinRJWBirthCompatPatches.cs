@@ -329,7 +329,7 @@ namespace MUGB.Patches
 
             for (int i = 0; i < targetCount; i++)
             {
-                GoblinBirthUtility.GoblinBirthResult roll = GoblinBirthUtility.RollGoblinBirthResult(hobgoblinFather);
+                GoblinBirthUtility.GoblinBirthResult roll = GoblinBirthUtility.RollGoblinBirthResult(hobgoblinFather, mother);
                 Pawn child = GoblinBirthUtility.GeneratePregeneratedChild(mother, father, roll);
                 if (child == null)
                 {
@@ -380,7 +380,7 @@ namespace MUGB.Patches
 
                 GoblinBirthUtility.GoblinBirthResult roll = plan != null
                     ? plan.AppendRolledResult(hobgoblinFather)
-                    : GoblinBirthUtility.RollGoblinBirthResult(hobgoblinFather);
+                    : GoblinBirthUtility.RollGoblinBirthResult(hobgoblinFather, mother);
 
                 Pawn replacement = GoblinBirthUtility.GeneratePregeneratedChild(mother, father, roll);
                 if (replacement == null || replacement == original)

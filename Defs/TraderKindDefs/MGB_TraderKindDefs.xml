@@ -431,7 +431,8 @@
           <li>AnimalExotic</li>
         </tradeTagsBuy>
         <kindCountRange>3~5</kindCountRange>
-        <countRange>5~10</countRange>
+        <!-- 2026-11-24: 가축이 적다는 피드백으로 5~10에서 1~2마리 늘렸다. -->
+        <countRange>6~12</countRange>
         <createMatingPair>
           <li>AnimalFarm</li>
         </createMatingPair>
@@ -440,7 +441,8 @@
         <!-- KO intent: 고블린 상단은 사람을 헐값에 넘긴다. 구매가를 정가의 40%로 낮춘다. -->
         <price>VeryCheap</price>
         <!-- KO intent: 가축상단은 짐승과 짐꾼 중심. 비고블린은 정착민 합류 상품이 아니라 소수 노예 상품만 둔다. -->
-        <countRange>2~3</countRange>
+        <!-- 2026-11-24: 노예가 적다는 피드백으로 2~3에서 1명 늘렸다. -->
+        <countRange>3~4</countRange>
         <forceFemale>true</forceFemale>
         <minAge>20</minAge>
         <maxAge>40</maxAge>

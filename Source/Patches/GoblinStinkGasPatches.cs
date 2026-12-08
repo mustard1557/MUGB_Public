@@ -85,7 +85,7 @@ namespace MUGB.Patches
                 float scale = GoblinUtility.IsGoblin(pawn) ? 0.2f : 1f;
                 float effectPower = intensity * cloud.CurrentIntensity * cloud.GasPower;
                 GoblinStinkGasUtility.RefreshClouded(pawn, scale);
-                GoblinStinkGasUtility.ApplyLingeringExposure(pawn, 0.045f * scale * effectPower);
+                GoblinStinkGasUtility.ApplyLingeringExposure(pawn, 0.055f * scale * effectPower);
                 if (MUGBDefOf.MUGB_StinkGasDamage != null)
                 {
                     pawn.TakeDamage(new DamageInfo(MUGBDefOf.MUGB_StinkGasDamage, 1f * scale * effectPower, 0f, -1f, cloud));

@@ -24,7 +24,7 @@ namespace MUGB
                 // ThreatBig 전체가 아니라 실제 Raid worker에만 적용한다.
                 if (firingIncident?.def?.Worker is IncidentWorker_RaidEnemy && firingIncident.parms?.points > 0f)
                 {
-                    firingIncident.parms.points *= 1.30f;
+                    firingIncident.parms.points *= 1.32f;
                 }
 
                 yield return firingIncident;
@@ -87,8 +87,8 @@ namespace MUGB
                 enableIfAnyModActive = source.enableIfAnyModActive?.ToList(),
                 disableIfAnyModActive = source.disableIfAnyModActive?.ToList(),
                 // 랜디 전체 사건 빈도는 약 1.23배, ThreatBig 가중치는 약 1.44배로 올려 실제 대형 위협은 약 1.8배가 된다.
-                mtbDays = 1.10f,
-                maxThreatBigIntervalDays = 9f,
+                mtbDays = 1.05f,
+                maxThreatBigIntervalDays = 8.5f,
                 randomPointsFactorRange = source.randomPointsFactorRange,
                 skipThreatBigIfRaidBeacon = source.skipThreatBigIfRaidBeacon,
                 spaceMtbDayFactor = source.spaceMtbDayFactor,

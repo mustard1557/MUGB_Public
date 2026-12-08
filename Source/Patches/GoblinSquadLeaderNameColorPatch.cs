@@ -56,6 +56,14 @@ namespace MUGB.Patches
             leaderKinds = kinds;
         }
 
+        public static bool IsLeaderKind(PawnKindDef kind)
+        {
+            return kind != null && leaderKinds.Contains(kind);
+        }
+
+        // 한국어 의도: 예전에는 분대장 PawnKind면 무조건 색을 칠했다. 그런데 그 PawnKind들은
+        // 세력의 일반 편성표에도 들어 있어서, 분대 편성을 타지 않은 습격·정착지에서도
+        // 분대장 색이 우르르 붙었다. 이제 실제로 분대에 등록된 분대장 한 명씩만 칠한다.
         private static bool IsActiveHostileSquadLeader(Pawn pawn)
         {
             if (pawn?.Spawned != true
@@ -63,8 +71,7 @@ namespace MUGB.Patches
                 || pawn.IsPrisoner
                 || pawn.IsSlave
                 || pawn.MentalStateDef != null
-                || pawn.kindDef == null
-                || !leaderKinds.Contains(pawn.kindDef))
+                || !MUGB_SquadCommandManager.IsRegisteredLeader(pawn))
             {
                 return false;
             }

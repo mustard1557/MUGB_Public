@@ -19,6 +19,9 @@ namespace MUGB
         public static FactionDef MUGB_NeutralBeggarBand;
         public static FactionDef MUGB_PlayerGoblinFaction;
         public static IncidentDef MUGB_BeggarTravelerGroup;
+        public static IncidentDef MUGB_HostileTravelerGroup;
+        public static IncidentDef MUGB_HostileTraderCaravan;
+        public static IncidentDef MUGB_HostileMarch;
         public static IncidentDef MUGB_GoblinCaravanAmbush;
         public static StorytellerDef MUGB_KimDeokPal;
 
@@ -26,6 +29,7 @@ namespace MUGB
         public static MemeDef MUGB_ChildrenOfBlinia;
 
         public static PawnKindDef MUGB_GoblinBareBrawler;
+        public static PawnKindDef MUGB_HobgoblinStrangerInBlack;
         public static PawnKindDef MUGB_HobgoblinBareBrawler;
 
         public static GeneDef MUGB_Gene_GoblinCore;
@@ -129,6 +133,8 @@ namespace MUGB
         public static HediffDef MUGB_LegBBQStride;
         public static HediffDef MUGB_ArmBBQGrip;
         public static HediffDef MUGB_LavishBBQFeast;
+        public static HediffDef MUGB_FleshMealRecovery;
+        public static HediffDef MUGB_GoblinDishRecovery;
         public static HediffDef MUGB_GoblinBirthStrain;
         public static HediffDef MUGB_GoblinRapidPostpartum;
         public static HediffDef MUGB_GoblinPregnancyDrain;

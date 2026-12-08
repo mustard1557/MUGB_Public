@@ -63,4 +63,57 @@
     </weaponTags>
   </PawnKindDef>
 
+  <!-- 한국어 의도: '사냥감에서 사냥꾼으로' 시작 노예입니다.
+       옷은 코드에서 전부 벗기고 바닐라 몸싸개(Apparel_TribalA)와 노예 목줄만 입히므로 여기서는 옷을 주지 않습니다.
+       특성(여성스러움, 연약함), 나이(18~20), 일반 인간 제노타입, 여성/마른 체형, 낮은 기술도 코드에서 강제합니다. -->
+  <PawnKindDef ParentName="VillagerBase">
+    <defName>MUGB_StartHuntedSlave</defName>
+    <label>caravan captive</label>
+    <race>Human</race>
+    <combatPower>15</combatPower>
+    <fixedGender>Female</fixedGender>
+    <isFighter>false</isFighter>
+    <canBeSapper>false</canBeSapper>
+    <minGenerationAge>18</minGenerationAge>
+    <maxGenerationAge>20</maxGenerationAge>
+    <itemQuality>Poor</itemQuality>
+    <weaponMoney>0</weaponMoney>
+    <weaponTags Inherit="False" />
+    <apparelMoney>0</apparelMoney>
+    <apparelTags Inherit="False" />
+    <apparelRequired Inherit="False" />
+    <apparelAllowHeadgearChance>0</apparelAllowHeadgearChance>
+    <initialWillRange>0~1</initialWillRange>
+    <initialResistanceRange>5~10</initialResistanceRange>
+  </PawnKindDef>
+
+  <!-- 한국어 의도: 2일차에 혼자 오는 허접한 고블린 사냥꾼 척후입니다.
+       본대보다 장비 예산을 크게 낮추고 원시 활이나 기초 근접무기만 들립니다. -->
+  <PawnKindDef ParentName="MUGB_GoblinHunterHumanBase">
+    <defName>MUGB_HumanKind_GoblinHunterScout</defName>
+    <label>goblin hunter scout</label>
+    <combatPower>35</combatPower>
+    <canBeSapper>false</canBeSapper>
+    <itemQuality>Poor</itemQuality>
+    <gearHealthRange>0.45~0.8</gearHealthRange>
+    <weaponMoney>60~180</weaponMoney>
+    <weaponTags Inherit="False">
+      <li>NeolithicRangedBasic</li>
+      <li>MedievalMeleeBasic</li>
+    </weaponTags>
+    <apparelMoney>120~300</apparelMoney>
+    <apparelTags Inherit="False">
+      <li>IndustrialBasic</li>
+    </apparelTags>
+    <apparelAllowHeadgearChance>0.3</apparelAllowHeadgearChance>
+    <techHediffsChance>0</techHediffsChance>
+    <combatEnhancingDrugsChance>0</combatEnhancingDrugsChance>
+    <skills>
+      <li>
+        <skill>Shooting</skill>
+        <range>2~7</range>
+      </li>
+    </skills>
+  </PawnKindDef>
+
 </Defs>

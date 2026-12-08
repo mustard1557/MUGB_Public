@@ -2,4 +2,5 @@
 <LanguageData>
   <MUGB_SquadRaidReport>Scouting report: {0}</MUGB_SquadRaidReport>
   <MUGB_UnderstrengthGoblinSquad>understrength goblin rabble ({0})</MUGB_UnderstrengthGoblinSquad>
+  <MUGB_SquadRouted>{0}: {1} goblin squad(s) lost their nerve and are fleeing.</MUGB_SquadRouted>
 </LanguageData>

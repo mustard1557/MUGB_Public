@@ -131,4 +131,43 @@ Human raiders arrive within four to six days, and one carries a rare, finely mad
     </scenario>
   </ScenarioDef>
 
+  <ScenarioDef ParentName="ScenarioBase">
+    <defName>MUGB_HuntedToHunterStart</defName>
+    <label>From prey to predator</label>
+    <description>A handful of thin goblins rose against their tyrant hobgoblin boss, fled the mob, and robbed a human caravan on the way out. Three roughly armored goblins enter from the map edge with a goblin crossbow, a great bow, a goblin spear, a spare goblin blade, a collared female slave, herbal medicine, a little gold, silver, wood, human flesh barbecue, and pemmican.
+
+Three one-time attacks are fixed: a shabby hunter scout on day two, three to five goblin hunters on day five, and three to four medieval-armed goblins from the betrayed mob on day six. There is no village to raid, only a few days to prepare before the hunters close in. The starting slave requires Ideology.</description>
+    <scenario>
+      <!-- 한국어 의도: 플레이어 세력을 고블린 무리로 바꿉니다.
+           playerFaction은 parts 안의 li가 아니라 scenario 바로 아래의 별도 요소입니다.
+           parts에 넣으면 시나리오 구성이 깨져 폰이 생성되지 않고 정착지가 격파로 처리됩니다. -->
+      <playerFaction>
+        <def>PlayerFaction</def>
+        <factionDef>MUGB_PlayerGoblinFaction</factionDef>
+      </playerFaction>
+      <summary>Three armored goblins and one slave. Fixed attacks arrive on days two, five, and six.</summary>
+      <parts>
+        <li Class="MUGB.ScenPart_MUGB_GoblinStartMarker"><def>MUGB_GoblinStartMarker</def><visible>false</visible></li>
+        <li Class="ScenPart_ConfigPage_ConfigureStartingPawns_Xenotypes">
+          <def>ConfigurePawnsXenotypes</def>
+          <pawnChoiceCount>8</pawnChoiceCount>
+          <xenotypeCounts>
+            <li><xenotype>MUGB_Goblin</xenotype><count>3</count><description>adult goblin</description><requiredAtStart>true</requiredAtStart><allowedDevelopmentalStages>Adult</allowedDevelopmentalStages></li>
+          </xenotypeCounts>
+        </li>
+        <li Class="MUGB.ScenPart_MUGB_PlayerPawnsArriveAtEdge"><def>MUGB_PlayerPawnsArriveAtEdge</def><visible>false</visible></li>
+        <!-- 컨트롤러는 반드시 맵 가장자리 진입 파트 뒤에 둡니다.
+             고블린들이 걸어 들어갈 목적지를 받은 뒤에 노예를 옆에 붙여 같이 걷게 합니다. -->
+        <li Class="MUGB.ScenPart_MUGB_StartScenarioController"><def>MUGB_StartScenarioController</def><scenarioKind>HuntedToHunter</scenarioKind><visible>false</visible></li>
+        <li Class="ScenPart_StartingThing_Defined"><def>StartingThing_Defined</def><thingDef>MedicineHerbal</thingDef><count>30</count></li>
+        <li Class="ScenPart_StartingThing_Defined"><def>StartingThing_Defined</def><thingDef>Gold</thingDef><count>50</count></li>
+        <li Class="ScenPart_StartingThing_Defined"><def>StartingThing_Defined</def><thingDef>Silver</thingDef><count>350</count></li>
+        <li Class="ScenPart_StartingThing_Defined"><def>StartingThing_Defined</def><thingDef>MUGB_HBBQ</thingDef><count>20</count></li>
+        <li Class="ScenPart_StartingThing_Defined"><def>StartingThing_Defined</def><thingDef>Pemmican</thingDef><count>50</count></li>
+        <!-- 미디블 오버홀이 있으면 Compatibility 패치가 원목(DankPyon_RawWood)으로 바꿉니다. -->
+        <li Class="ScenPart_StartingThing_Defined"><def>StartingThing_Defined</def><thingDef>WoodLog</thingDef><count>50</count></li>
+      </parts>
+    </scenario>
+  </ScenarioDef>
+
 </Defs>

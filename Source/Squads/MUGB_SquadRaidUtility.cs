@@ -254,8 +254,7 @@ namespace MUGB.Squads
             }
 
             leftover += AttachRaidAnimals(squads, raidAnimals);
-            SpendLeftoverOnUpgrades(squads, ref leftover);
-            SpendLeftoverOnFillers(squads, ref leftover);
+            SpendLeftover(squads, ref leftover);
             while (leftover >= squadBudgetBasis && squads.Count < hardCap)
             {
                 int existingSappers = squads.Count(s => s.Template.sapperSquad);
@@ -271,13 +270,13 @@ namespace MUGB.Squads
                 }
                 squads.Add(squad);
                 leftover = Mathf.Max(0f, leftover - spent);
-                SpendLeftoverOnUpgrades(squads, ref leftover);
-                SpendLeftoverOnFillers(squads, ref leftover);
+                SpendLeftover(squads, ref leftover);
                 if (leftover <= DiscardLimit)
                 {
                     break;
                 }
             }
+            FinishLeftover(squads, ref leftover);
 
             List<PawnGenOptionWithXenotype> generated = new List<PawnGenOptionWithXenotype>();
             foreach (SquadBuild squad in squads)
@@ -530,8 +529,7 @@ namespace MUGB.Squads
                 }
             }
 
-            SpendLeftoverOnUpgrades(squads, ref remaining);
-            SpendLeftoverOnFillers(squads, ref remaining);
+            SpendLeftover(squads, ref remaining);
             while (remaining >= SquadBaseBudget && squads.Count < hardCap)
             {
                 if (!TryBuildSquad(factionDef, escortTemplates, SquadBaseBudget, out SquadBuild squad, out float spent))
@@ -540,9 +538,9 @@ namespace MUGB.Squads
                 }
                 squads.Add(squad);
                 remaining = Mathf.Max(0f, remaining - spent);
-                SpendLeftoverOnUpgrades(squads, ref remaining);
-                SpendLeftoverOnFillers(squads, ref remaining);
+                SpendLeftover(squads, ref remaining);
             }
+            FinishLeftover(squads, ref remaining);
 
             options = squads.SelectMany(squad => squad.Kinds).Select(MakeOption).ToList();
             summary = MakeSummary(squads);
@@ -664,8 +662,8 @@ namespace MUGB.Squads
                 }
                 squads.Add(squad);
                 float leftover = Mathf.Max(0f, pointsTotal - spent);
-                SpendLeftoverOnUpgrades(squads, ref leftover);
-                SpendLeftoverOnFillers(squads, ref leftover);
+                SpendLeftover(squads, ref leftover);
+                FinishLeftover(squads, ref leftover);
                 return true;
             }
 
@@ -726,8 +724,8 @@ namespace MUGB.Squads
             {
                 return false;
             }
-            SpendLeftoverOnUpgrades(squads, ref leftoverTotal);
-            SpendLeftoverOnFillers(squads, ref leftoverTotal);
+            SpendLeftover(squads, ref leftoverTotal);
+            FinishLeftover(squads, ref leftoverTotal);
             return true;
         }
 
@@ -984,6 +982,41 @@ namespace MUGB.Squads
             return true;
         }
 
+        // 한국어 의도: 남은 포인트를 쓰는 순서.
+        //  1) 분대마다 1명까지 충원(원래 굴린 인원보다 한 명 많게, 분대 틀 최대 인원 이하)
+        //  2) 분대마다 최대 3명까지 승급(분대장 제외)
+        //  3) 그래도 남으면 분대 틀 최대 인원까지 충원
+        // 예전에는 승급을 포인트가 바닥날 때까지 돌려서, 승급 비용이 싼 총병 분대가
+        // 통째로 핸드캐논이 되는 일이 잦았다. 남은 포인트는 상위 호출부가 새 분대를 만드는 데 쓴다.
+        // 갱신: 충원은 처음 굴린 인원별로 랜덤(3~4인 0~2명, 5인 이상 0~1명),
+        // 승급은 분대원(분대장 제외)의 절반까지(올림: 2→1, 3→2, 4→2, 5→3).
+        private static void SpendLeftover(List<SquadBuild> squads, ref float leftover)
+        {
+            SpendLeftoverOnFillers(squads, ref leftover, firstPass: true);
+            SpendLeftoverOnUpgrades(squads, ref leftover);
+        }
+
+        // 새 분대를 더 만들 수 없을 때만 부른다. 남은 포인트를 버리지 않도록 분대 틀 최대 인원까지 채운다.
+        private static void FinishLeftover(List<SquadBuild> squads, ref float leftover)
+        {
+            SpendLeftoverOnFillers(squads, ref leftover, firstPass: false);
+        }
+
+        private static int FillerAllowanceOf(SquadBuild squad)
+        {
+            if (squad.FillerAllowance < 0)
+            {
+                squad.FillerAllowance = squad.Kinds.Count <= 4 ? Rand.RangeInclusive(0, 2) : Rand.RangeInclusive(0, 1);
+            }
+            return squad.FillerAllowance;
+        }
+
+        private static int UpgradeCapOf(SquadBuild squad)
+        {
+            int members = Mathf.Max(0, squad.Kinds.Count - 1);
+            return (members + 1) / 2;
+        }
+
         private static void SpendLeftoverOnUpgrades(List<SquadBuild> squads, ref float leftover)
         {
             int guard = 0;
@@ -993,7 +1026,7 @@ namespace MUGB.Squads
                 for (int i = 0; i < squads.Count; i++)
                 {
                     SquadBuild squad = squads[i];
-                    if (squad.Template.upgradePairs.NullOrEmpty())
+                    if (squad.Template.upgradePairs.NullOrEmpty() || squad.UpgradeCount >= UpgradeCapOf(squad))
                     {
                         continue;
                     }
@@ -1002,7 +1035,7 @@ namespace MUGB.Squads
                         PawnKindDef current = squad.Kinds[j];
                         foreach (MUGB_SquadUpgradePair pair in squad.Template.upgradePairs)
                         {
-                            if (pair?.from == current && pair.to != null)
+                            if (pair?.from == current && pair.to != null && !ReachedMemberMaxCount(squad, pair.to))
                             {
                                 float delta = CostOf(pair.to) - CostOf(pair.from);
                                 if (delta > 0f && delta <= leftover)
@@ -1020,17 +1053,39 @@ namespace MUGB.Squads
                 }
 
                 squads[chosen.SquadIndex].Replace(chosen.MemberIndex, chosen.ToKind);
+                squads[chosen.SquadIndex].UpgradeCount++;
                 leftover -= chosen.CostDelta;
             }
         }
 
-        private static void SpendLeftoverOnFillers(List<SquadBuild> squads, ref float leftover)
+        // 분대 틀이 "핸드캐논은 최대 1명"처럼 인원 상한을 정해 둔 병종은 승급으로도 그 상한을 넘기지 않는다.
+        private static bool ReachedMemberMaxCount(SquadBuild squad, PawnKindDef kind)
+        {
+            List<MUGB_SquadMemberOption> options = squad.Template.memberOptions;
+            if (options == null)
+            {
+                return false;
+            }
+
+            for (int i = 0; i < options.Count; i++)
+            {
+                MUGB_SquadMemberOption option = options[i];
+                if (option?.kind == kind && option.maxCount > 0 && option.maxCount < int.MaxValue)
+                {
+                    return squad.CountKind(kind) >= option.maxCount;
+                }
+            }
+
+            return false;
+        }
+
+        private static void SpendLeftoverOnFillers(List<SquadBuild> squads, ref float leftover, bool firstPass)
         {
             int guard = 0;
             while (leftover > 0f && guard++ < 100)
             {
                 List<SquadBuild> candidates = squads
-                    .Where(s => s.Kinds.Count < s.Template.sizeRange.max)
+                    .Where(s => s.Kinds.Count < s.Template.sizeRange.max && (!firstPass || s.FillerCount < FillerAllowanceOf(s)))
                     .InRandomOrder()
                     .ToList();
                 bool spent = false;
@@ -1039,6 +1094,7 @@ namespace MUGB.Squads
                     if (TryChooseMember(squad.Template, squad, squad.Cost + leftover, leftover, mustBeAffordable: true, out PawnKindDef kind))
                     {
                         squad.Add(kind);
+                        squad.FillerCount++;
                         leftover -= CostOf(kind);
                         spent = true;
                         break;
@@ -1082,6 +1138,9 @@ namespace MUGB.Squads
             public readonly List<PawnKindDef> Kinds = new List<PawnKindDef>();
             public int NonFighterCount;
             public float Cost;
+            public int FillerCount;
+            public int UpgradeCount;
+            public int FillerAllowance = -1;
 
             public SquadBuild(MUGB_SquadTemplateDef template)
             {

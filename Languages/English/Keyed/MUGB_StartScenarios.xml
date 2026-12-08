@@ -17,4 +17,11 @@
   <MUGB_VillageReturnRaidLabel>The village fighters return</MUGB_VillageReturnRaidLabel>
   <MUGB_VillageReturnRaidText>The village's fighting men have returned and are attacking the goblins who occupied their home.</MUGB_VillageReturnRaidText>
   <MUGB_GoldenRaidMessage>The raiders smelled your gold. One of them carries a custom weapon.</MUGB_GoldenRaidMessage>
+  <MUGB_HuntedStartText>You were thin goblins groveling beneath a cruel hobgoblin boss. The best meat went to the boss, the prettiest female went to the boss, and the beatings went to you. One night you finally rose up and fled the mob. On the way out you fell upon a human caravan and made off with shinies, meat, and even one female!\nBut the surviving merchants ran crying to the goblin hunters, and now a punitive band is following your scent! Worse still, the mob you abandoned calls you traitors and is hunting you too!\nHuman hunters ahead, your old mob behind. Will you end up as prey, or become the hunters?\n\n"Boss always hit us! Boss eat all meat, take all female! So we run! Kihihi! We rob caravan too! Got female! But... human hunters coming? Boss angry and coming too? Uuu... Is fine! We hide and stab! Now WE do hunting! Kishaaa!"</MUGB_HuntedStartText>
+  <MUGB_HuntedScoutLabel>Goblin hunter scout</MUGB_HuntedScoutLabel>
+  <MUGB_HuntedScoutText>A shabby human is crouched in the brush, studying goblin tracks. The caravan reported you, and this is the goblin hunters' scout. One of him is not much trouble, but it means the main band is close behind.\n\n(The goblin hunter band arrives in three days.)</MUGB_HuntedScoutText>
+  <MUGB_HuntedHuntersLabel>Goblin hunter band</MUGB_HuntedHuntersLabel>
+  <MUGB_HuntedHuntersText>Just as the caravan told them, {0} goblin hunters have followed your scent here. Some of them are captors who drag goblins away alive. Do not let a downed goblin be carried off!</MUGB_HuntedHuntersText>
+  <MUGB_HuntedHordeLabel>Traitor hunt</MUGB_HuntedHordeLabel>
+  <MUGB_HuntedHordeText>The mob you abandoned has finally found your scent. {0} medieval-armed goblins are coming to drag the "traitors" back before the boss!\n\n"Found traitors! Boss say bring back alive! Kishaaak!"</MUGB_HuntedHordeText>
 </LanguageData>

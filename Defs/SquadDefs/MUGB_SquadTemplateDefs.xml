@@ -171,10 +171,10 @@
       <li><kind>MUGB_GoblinKind_MedievalFootman</kind><weight>3</weight><maxCount>2</maxCount></li>
       <li><kind>MUGB_GoblinKind_MedievalSpear</kind><weight>12</weight></li>
       <li><kind>MUGB_GoblinKind_MedievalRanged</kind><weight>12</weight></li>
-      <li><kind>MUGB_GoblinKind_MedievalGunner</kind><weight>14</weight><maxCount>2</maxCount></li>
+      <li><kind>MUGB_GoblinKind_MedievalGunner</kind><weight>10</weight><maxCount>2</maxCount></li>
       <li><kind>MUGB_GoblinKind_MedievalHighSoldier</kind><weight>5</weight><maxCount>2</maxCount><budgetThreshold>260</budgetThreshold></li>
       <li><kind>MUGB_GoblinKind_MedievalAdvancedFootman</kind><weight>3</weight><maxCount>2</maxCount><budgetThreshold>300</budgetThreshold></li>
-      <li><kind>MUGB_GoblinKind_MedievalArcher</kind><weight>3</weight><maxCount>2</maxCount></li>
+      <li><kind>MUGB_GoblinKind_MedievalArcher</kind><weight>8</weight><maxCount>2</maxCount></li>
       <li><kind>MUGB_GoblinKind_MedievalCaptor</kind><weight>2</weight><maxCount>1</maxCount></li>
     </memberOptions>
     <upgradePairs>
@@ -300,7 +300,7 @@
   <MUGB.Squads.MUGB_SquadTemplateDef>
     <defName>MUGB_Squad_MedievalGunners</defName>
     <label>gunner squad</label>
-    <weight>20</weight>
+    <weight>12</weight>
     <selectionWeightFactorByRaidPoints>
       <points><li>(0, 0.65)</li><li>(600, 0.85)</li><li>(1000, 1.0)</li><li>(1500, 1.15)</li><li>(2500, 1.40)</li><li>(4000, 1.60)</li><li>(6000, 1.75)</li></points>
     </selectionWeightFactorByRaidPoints>

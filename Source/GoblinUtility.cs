@@ -383,6 +383,99 @@ namespace MUGB
             return lifeStage.bodySizeFactor < 0.99f || (lifeStage.headSizeFactor ?? 1f) < 0.99f;
         }
 
+        // HAR 종족 def -> XML에 명시된 headTypes (없으면 null). HAR는 컴파일 참조 없이 리플렉션으로 읽는다.
+        private static readonly System.Collections.Generic.Dictionary<ThingDef, System.Collections.Generic.List<HeadTypeDef>> raceHeadTypesCache
+            = new System.Collections.Generic.Dictionary<ThingDef, System.Collections.Generic.List<HeadTypeDef>>();
+
+        /// <summary>
+        /// 고블린이 아니게 된 폰의 고블린 머리를 정상 머리로 되돌린다.
+        /// 바닐라 TryGetRandomHeadFromSet을 직접 쓰면 두 가지 문제가 있다.
+        /// 1) HAR 종족 필터를 거치지 않아 남의 종족 머리(예: 유란에게 액솔로틀 머리)가 뽑힌다.
+        /// 2) 후보가 0개면 out headType에 null을 넣는다. Facial Animation 등이 headType.narrow에서 NRE를 내고,
+        ///    렌더 트리가 반쯤 만들어진 채 굳어 매 프레임 오류가 난다.
+        /// 그래서 종족 허용 목록에서 먼저 고르고, 조건에 맞는 머리가 없으면 목록에서 아무거나 준다.
+        /// 고를 수 있는 게 하나도 없으면 머리를 건드리지 않는다(null로 만들지 않는다).
+        /// </summary>
+        private static bool TryRerollNonGoblinHead(Pawn pawn)
+        {
+            System.Collections.Generic.List<HeadTypeDef> raceHeads = ExplicitRaceHeadTypes(pawn.def);
+            System.Collections.Generic.List<HeadTypeDef> candidates = (raceHeads != null && raceHeads.Count > 0
+                    ? raceHeads
+                    : DefDatabase<HeadTypeDef>.AllDefsListForReading.Where(head => head.randomChosen).ToList())
+                .Where(head => head != null && head != MUGBDefOf.MUGB_GoblinHead)
+                .ToList();
+            if (candidates.Count == 0)
+            {
+                return false;
+            }
+
+            System.Collections.Generic.List<HeadTypeDef> usable = candidates.Where(head => CanUseHeadType(pawn, head)).ToList();
+            if (usable.Count == 0)
+            {
+                usable = candidates;
+            }
+
+            Rand.PushState(pawn.thingIDNumber);
+            try
+            {
+                pawn.story.headType = usable.RandomElementByWeight(head => Mathf.Max(head.selectionWeight, 0.0001f));
+            }
+            finally
+            {
+                Rand.PopState();
+            }
+            return true;
+        }
+
+        // 바닐라 Pawn_StoryTracker.CanUseHeadType과 같은 조건.
+        private static bool CanUseHeadType(Pawn pawn, HeadTypeDef head)
+        {
+            if (ModsConfig.BiotechActive && !head.requiredGenes.NullOrEmpty())
+            {
+                if (pawn.genes == null || head.requiredGenes.Any(gene => !pawn.genes.HasActiveGene(gene)))
+                {
+                    return false;
+                }
+            }
+            return head.gender == Gender.None || head.gender == pawn.gender;
+        }
+
+        private static System.Collections.Generic.List<HeadTypeDef> ExplicitRaceHeadTypes(ThingDef def)
+        {
+            if (def == null)
+            {
+                return null;
+            }
+            if (raceHeadTypesCache.TryGetValue(def, out System.Collections.Generic.List<HeadTypeDef> cached))
+            {
+                return cached;
+            }
+
+            System.Collections.Generic.List<HeadTypeDef> result = null;
+            try
+            {
+                object alienRace = ReadField(def, "alienRace");
+                object generalSettings = ReadField(alienRace, "generalSettings");
+                object partGenerator = ReadField(generalSettings, "alienPartGenerator");
+                if (ReadField(partGenerator, "headTypes") is System.Collections.IEnumerable list)
+                {
+                    result = list.OfType<HeadTypeDef>().ToList();
+                }
+            }
+            catch
+            {
+                result = null;
+            }
+
+            raceHeadTypesCache[def] = result;
+            return result;
+        }
+
+        private static object ReadField(object obj, string name)
+        {
+            return obj == null ? null : HarmonyLib.AccessTools.Field(obj.GetType(), name)?.GetValue(obj);
+        }
+
         public static void EnforceGoblinStoryGraphics(Pawn pawn)
         {
             if (pawn?.story == null)
@@ -396,7 +489,7 @@ namespace MUGB
                 // 고블린 전용 외형이 비고블린에게 남아 있으면 유전자 제거/성별 변경 뒤 한 번 정리합니다.
                 if (pawn.story.headType == MUGBDefOf.MUGB_GoblinHead)
                 {
-                    dirty |= pawn.story.TryGetRandomHeadFromSet(DefDatabase<HeadTypeDef>.AllDefs.Where(head => head.randomChosen));
+                    dirty |= TryRerollNonGoblinHead(pawn);
                 }
 
                 if (pawn.DevelopmentalStage.Adult()

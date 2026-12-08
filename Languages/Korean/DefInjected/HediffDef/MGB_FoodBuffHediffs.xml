@@ -12,4 +12,8 @@
   <MUGB_ArmBBQGrip.description>잘 구운 팔고기를 뜯어먹고 나니 손놀림이 조금 더 안정된다.</MUGB_ArmBBQGrip.description>
   <MUGB_LavishBBQFeast.label>호화로운 고블린 만찬</MUGB_LavishBBQFeast.label>
   <MUGB_LavishBBQFeast.description>완전한 고블린식 만찬이 몸을 달구고, 빠르게 만들고, 일하고 싶게 만든다.</MUGB_LavishBBQFeast.description>
+  <MUGB_FleshMealRecovery.label>살코기 회복</MUGB_FleshMealRecovery.label>
+  <MUGB_FleshMealRecovery.description>뱃속의 생살이 상처를 아물게 하고 병을 이겨내는 걸 조금 돕는다.</MUGB_FleshMealRecovery.description>
+  <MUGB_GoblinDishRecovery.label>고블린 특식 회복</MUGB_GoblinDishRecovery.label>
+  <MUGB_GoblinDishRecovery.description>제대로 만든 고블린 요리가 상처 회복과 병에 맞서는 몸을 빠르게 만든다.</MUGB_GoblinDishRecovery.description>
 </LanguageData>

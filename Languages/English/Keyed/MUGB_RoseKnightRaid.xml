@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<LanguageData>
+  <MUGB_RoseKnightRaidLetterLabel>Rose Knights of {0}: unsanctioned sortie</MUGB_RoseKnightRaidLetterLabel>
+  <MUGB_RoseKnightRaidLetterText>Women knights of {0}, calling themselves the "Rose Knights", are marching on this place with banners held high.\n\nEvery one of them has lost family to goblins: husbands and fathers, brothers and friends. Bound by hatred and vengeance, they are convinced they can fight better than the kingdom's male knights, and to prove it they set out on their own, ignoring their commander's orders.\n\nThey are not as disciplined as a proper order, but their spirit is formidable.</MUGB_RoseKnightRaidLetterText>
+  <MUGB_VengefulMaidensRaidLetterLabel>Vengeful maidens: {0}</MUGB_VengefulMaidensRaidLetterLabel>
+  <MUGB_VengefulMaidensRaidLetterText>A pack of women from {0} is closing in on this place. Among the hunters they are known as the "Vengeful Maidens".\n\nEvery one of them has lost family to goblins: husbands and fathers, brothers and friends. Convinced they can fight better than the male hunters, they set out to prove it, ignoring their leader's orders.\n\nThey are not as seasoned as a veteran hunting company, but no one hates deeper.</MUGB_VengefulMaidensRaidLetterText>
+  <MUGB_SettingsRoseKnightRaidHeader>All-female raids (Rose Knights / Vengeful Maidens)</MUGB_SettingsRoseKnightRaidHeader>
+  <MUGB_SettingsRoseKnightRaidPointsLabel>Rose knights / vengeful maidens raid strength: {0}% of raid points</MUGB_SettingsRoseKnightRaidPointsLabel>
+  <MUGB_SettingsRoseKnightRaidWeightLabel>All-female raid weight: {0}% (weight {1})</MUGB_SettingsRoseKnightRaidWeightLabel>
+  <MUGB_SettingsRoseKnightRaidWeightDesc>How often the all-female raid is picked among big threats. 100% (weight 2) is about 8-10% of big threats; the vanilla enemy raid has weight 7.4. 0% disables it.</MUGB_SettingsRoseKnightRaidWeightDesc>
+  <MUGB_SettingsRoseKnightRaidPointsDesc>Size of the all-female raids (Rose Knights for medieval factions, Vengeful Maidens for the goblin hunters). They are not proper armies, so they are weaker than a normal raid by default (80%).</MUGB_SettingsRoseKnightRaidPointsDesc>
+</LanguageData>

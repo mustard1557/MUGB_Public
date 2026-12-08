@@ -879,16 +879,51 @@ namespace MUGB.Patches
             return child;
         }
 
-        public static GoblinBirthResult RollGoblinBirthResult(bool hobgoblinFather)
+        // 한국어 의도: 후사르·네안데르탈 어미는 체격 좋은 혈통이라 홉고블린이 더 잘 나옵니다.
+        // 홉 아비 20%→35%, 띤 아비 5%→15%. 어미종족 0.5%(홉 아비)는 그대로 둡니다.
+        // 판정은 임신 계획을 세울 때 한 번만 하므로 틱 비용은 없습니다.
+        private const float HobChanceFromHobFather = 0.20f;
+        private const float HobChanceFromHobFatherStrongMother = 0.35f;
+        private const float HobChanceFromThinFather = 0.05f;
+        private const float HobChanceFromThinFatherStrongMother = 0.15f;
+        private const float MotherXenotypeChanceFromHobFather = 0.005f;
+
+        private static XenotypeDef hussarXenotype;
+        private static XenotypeDef neanderthalXenotype;
+        private static bool strongMotherXenotypesResolved;
+
+        public static bool IsHobgoblinFavoringMother(Pawn mother)
         {
+            XenotypeDef xenotype = mother?.genes?.Xenotype;
+            if (xenotype == null)
+            {
+                return false;
+            }
+
+            if (!strongMotherXenotypesResolved)
+            {
+                hussarXenotype = DefDatabase<XenotypeDef>.GetNamedSilentFail("Hussar");
+                neanderthalXenotype = DefDatabase<XenotypeDef>.GetNamedSilentFail("Neanderthal");
+                strongMotherXenotypesResolved = true;
+            }
+
+            return (hussarXenotype != null && xenotype == hussarXenotype)
+                || (neanderthalXenotype != null && xenotype == neanderthalXenotype);
+        }
+
+        public static GoblinBirthResult RollGoblinBirthResult(bool hobgoblinFather, Pawn mother = null)
+        {
+            bool strongMother = IsHobgoblinFavoringMother(mother);
             float value = Rand.Value;
             if (hobgoblinFather)
             {
-                if (value < 0.795f)
+                float hobChance = strongMother ? HobChanceFromHobFatherStrongMother : HobChanceFromHobFather;
+                float thinEnd = 1f - hobChance - MotherXenotypeChanceFromHobFather;
+                if (value < thinEnd)
                 {
                     return GoblinBirthResult.ThinGoblin;
                 }
-                if (value < 0.995f)
+                if (value < thinEnd + hobChance)
                 {
                     return GoblinBirthResult.Hobgoblin;
                 }
@@ -900,7 +935,8 @@ namespace MUGB.Patches
             // 한국어 의도: 띤 고블린 아비에게서는 어미 종족을 따르는 아기가 나오지 않습니다.
             // 고블린 혈통이 아비 쪽이라는 설정을 띤 아비에서 확실히 하기 위해,
             // 예전 어미종족 2%를 띤 고블린 쪽으로 넘겼습니다. 홉 아비는 희귀 변이로 0.5%만 남습니다.
-            if (value < 0.95f)
+            float thinFatherHobChance = strongMother ? HobChanceFromThinFatherStrongMother : HobChanceFromThinFather;
+            if (value < 1f - thinFatherHobChance)
             {
                 return GoblinBirthResult.ThinGoblin;
             }
@@ -1595,7 +1631,7 @@ namespace MUGB.Patches
             plannedResults = new List<int>(count);
             for (int i = 0; i < count; i++)
             {
-                plannedResults.Add((int)GoblinBirthUtility.RollGoblinBirthResult(hobgoblinFather));
+                plannedResults.Add((int)GoblinBirthUtility.RollGoblinBirthResult(hobgoblinFather, mother ?? Pawn));
             }
             nextResultIndex = 0;
             initialized = true;
@@ -1618,7 +1654,7 @@ namespace MUGB.Patches
         // 생성 시점의 아기가 어긋나지 않습니다.
         public GoblinBirthUtility.GoblinBirthResult AppendRolledResult(bool fatherIsHobgoblin)
         {
-            GoblinBirthUtility.GoblinBirthResult roll = GoblinBirthUtility.RollGoblinBirthResult(fatherIsHobgoblin);
+            GoblinBirthUtility.GoblinBirthResult roll = GoblinBirthUtility.RollGoblinBirthResult(fatherIsHobgoblin, Pawn);
             if (plannedResults == null)
             {
                 plannedResults = new List<int>();
@@ -1634,7 +1670,7 @@ namespace MUGB.Patches
                 return (GoblinBirthUtility.GoblinBirthResult)plannedResults[nextResultIndex++];
             }
 
-            return GoblinBirthUtility.RollGoblinBirthResult(fatherIsHobgoblin);
+            return GoblinBirthUtility.RollGoblinBirthResult(fatherIsHobgoblin, Pawn);
         }
 
         public override void CompPostPostRemoved()

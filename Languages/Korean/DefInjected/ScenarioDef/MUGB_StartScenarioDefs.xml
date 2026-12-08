@@ -27,4 +27,13 @@
 
 4~6일 안에 인간 약탈자들이 찾아오며, 그중 한 명은 보기 드문 정교한 무기를 들고 있습니다. 비교적 여유롭고 부유한 시작이지만, 훔친 황금 때문에 첫날부터 정착지 가치가 높습니다.</MUGB_GoldenGoblinStart.scenario.description>
   <MUGB_GoldenGoblinStart.scenario.summary>무장한 고블린 여섯과 부유한 상단으로 시작합니다. 4~6일 안에 약탈자들이 도착합니다.</MUGB_GoldenGoblinStart.scenario.summary>
+  <MUGB_HuntedToHunterStart.label>사냥감에서 사냥꾼으로</MUGB_HuntedToHunterStart.label>
+  <MUGB_HuntedToHunterStart.description>억압적인 홉고블린 우두머리 밑에 있던 몇몇 띤고블린들이 반기를 들고 무리에서 도망쳐 나왔고, 도망치는 길에 인간 상단까지 털었습니다. 대충 갑옷을 걸친 띤고블린 셋이 고블린 석궁, 장궁, 고블린 창, 여분의 고블린 칼붙이 하나, 목줄을 찬 인간 암컷 노예 하나, 약초, 약간의 금과 은, 목재, 인육 바베큐, 페미컨을 가지고 맵 가장자리에서 시작합니다.
+
+고정된 단발성 습격이 세 번 찾아옵니다. 2일째에 허접한 고블린 사냥꾼 척후 하나, 5일째에 고블린 사냥꾼 3~5명, 6일째에 중세 무장을 갖춘 옛 무리의 고블린 3~4명이 옵니다. 털어먹을 마을은 없습니다. 주어진 것은 사냥꾼들이 닥치기 전 며칠의 준비 시간뿐입니다. 시작 노예는 Ideology가 필요합니다.</MUGB_HuntedToHunterStart.description>
+  <MUGB_HuntedToHunterStart.scenario.name>사냥감에서 사냥꾼으로</MUGB_HuntedToHunterStart.scenario.name>
+  <MUGB_HuntedToHunterStart.scenario.description>억압적인 홉고블린 우두머리 밑에 있던 몇몇 띤고블린들이 반기를 들고 무리에서 도망쳐 나왔고, 도망치는 길에 인간 상단까지 털었습니다. 대충 갑옷을 걸친 띤고블린 셋이 고블린 석궁, 장궁, 고블린 창, 여분의 고블린 칼붙이 하나, 목줄을 찬 인간 암컷 노예 하나, 약초, 약간의 금과 은, 목재, 인육 바베큐, 페미컨을 가지고 맵 가장자리에서 시작합니다.
+
+고정된 단발성 습격이 세 번 찾아옵니다. 2일째에 허접한 고블린 사냥꾼 척후 하나, 5일째에 고블린 사냥꾼 3~5명, 6일째에 중세 무장을 갖춘 옛 무리의 고블린 3~4명이 옵니다. 털어먹을 마을은 없습니다. 주어진 것은 사냥꾼들이 닥치기 전 며칠의 준비 시간뿐입니다. 시작 노예는 Ideology가 필요합니다.</MUGB_HuntedToHunterStart.scenario.description>
+  <MUGB_HuntedToHunterStart.scenario.summary>대충 무장한 띤고블린 셋과 노예 하나로 시작합니다. 2일, 5일, 6일째에 고정 습격이 옵니다.</MUGB_HuntedToHunterStart.scenario.summary>
 </LanguageData>

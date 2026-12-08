@@ -1,0 +1,79 @@
+<?xml version="1.0" encoding="utf-8"?>
+<Defs>
+
+  <!--
+    검은 옷의 홉고블린 — 고블린 판의 맨인블랙.
+
+    - 바닐라 StrangerInBlackJoin 이벤트(정착민 전원 사망/쓰러짐 → 3초 뒤)를 그대로 쓴다.
+      PawnGenerationPatches가 "플레이어가 MUGB_PlayerGoblinFaction이고 폰 종류가 StrangerInBlack"일 때만
+      이 폰 종류로 바꿔 생성한다. 인간 세력으로 시작한 판은 바닐라 맨인블랙이 그대로 온다.
+    - 바닐라 StrangerInBlack을 본떴다(전투력, 의약품 5, 좋은 품질 장비, 검은 옷 색, 사격 8~16).
+      다른 점: 홉고블린 고정, 무기는 고블린 화승총(아퀴버스/머스킷), 나이는 고블린 기준.
+    - 바닐라 StrangerInBlack은 부모 Def가 없어서 상속하지 않고 필드를 옮겨 적었다.
+  -->
+  <PawnKindDef>
+    <defName>MUGB_HobgoblinStrangerInBlack</defName>
+    <label>hobgoblin in black</label>
+    <labelPlural>hobgoblins in black</labelPlural>
+    <race>Human</race>
+    <defaultFactionDef>MUGB_GoblinTribe</defaultFactionDef>
+    <combatPower>55</combatPower>
+    <minGenerationAge>18</minGenerationAge>
+    <maxGenerationAge>38</maxGenerationAge>
+    <isFighter>true</isFighter>
+    <useFactionXenotypes>false</useFactionXenotypes>
+    <xenotypeSet>
+      <xenotypeChances>
+        <MUGB_Hobgoblin>100</MUGB_Hobgoblin>
+        <Baseliner>0</Baseliner>
+      </xenotypeChances>
+    </xenotypeSet>
+    <chemicalAddictionChance>0.05</chemicalAddictionChance>
+    <requiredWorkTags>
+      <li>Violent</li>
+      <li>Caring</li>
+    </requiredWorkTags>
+    <invNutrition>10.0</invNutrition>
+    <inventoryOptions>
+      <subOptionsChooseOne>
+        <li>
+          <thingDef>MedicineIndustrial</thingDef>
+          <countRange>5</countRange>
+        </li>
+      </subOptionsChooseOne>
+    </inventoryOptions>
+    <gearHealthRange>1~1</gearHealthRange>
+    <itemQuality>Good</itemQuality>
+    <techHediffsMoney>0~0</techHediffsMoney>
+    <techHediffsChance>0</techHediffsChance>
+    <weaponMoney>700~1400</weaponMoney>
+    <weaponTags>
+      <li>MUGB_GoblinGunpowderBasic</li>
+      <li>MUGB_GoblinGunpowderAdvanced</li>
+    </weaponTags>
+    <apparelMoney>400~700</apparelMoney>
+    <apparelTags>
+      <li>MUGB_GoblinApparel</li>
+      <li>MUGB_GoblinArmorMedieval</li>
+      <li>MedievalBasic</li>
+    </apparelTags>
+    <!-- 바닐라 맨인블랙의 상징인 더스터와 카우보이모자는 남긴다. -->
+    <apparelRequired>
+      <li>Apparel_Duster</li>
+      <li>Apparel_CowboyHat</li>
+    </apparelRequired>
+    <apparelColor>(0.2, 0.2, 0.2)</apparelColor>
+    <ignoreIdeoApparelColors>true</ignoreIdeoApparelColors>
+    <favoriteColor MayRequire="Ludeon.RimWorld.Ideology">Black</favoriteColor>
+    <initialWillRange>0~0</initialWillRange>
+    <initialResistanceRange>0~2</initialResistanceRange>
+    <humanPregnancyChance>0</humanPregnancyChance>
+    <skills>
+      <li>
+        <skill>Shooting</skill>
+        <range>8~16</range>
+      </li>
+    </skills>
+  </PawnKindDef>
+
+</Defs>

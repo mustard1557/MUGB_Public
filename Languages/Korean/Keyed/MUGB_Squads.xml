@@ -2,4 +2,5 @@
 <LanguageData>
   <MUGB_SquadRaidReport>정찰 보고: {0}</MUGB_SquadRaidReport>
   <MUGB_UnderstrengthGoblinSquad>정원 미달 고블린 오합지졸 ({0}명)</MUGB_UnderstrengthGoblinSquad>
+  <MUGB_SquadRouted>{0}: 분대장을 잃은 고블린 분대 {1}개가 겁에 질려 달아납니다.</MUGB_SquadRouted>
 </LanguageData>

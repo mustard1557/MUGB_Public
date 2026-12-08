@@ -1,4 +1,7 @@
 <?xml version="1.0" encoding="utf-8" ?>
 <LanguageData>
   <MUGB_BeggarTravelerGroup.label>방랑 거지들이 지나감</MUGB_BeggarTravelerGroup.label>
+  <MUGB_HostileTravelerGroup.label>적대 세력 여행객이 지나감</MUGB_HostileTravelerGroup.label>
+  <MUGB_HostileTraderCaravan.label>적대 세력 상단이 지나감</MUGB_HostileTraderCaravan.label>
+  <MUGB_HostileMarch.label>적대 세력 행군대가 지나감</MUGB_HostileMarch.label>
 </LanguageData>

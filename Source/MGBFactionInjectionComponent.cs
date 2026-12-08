@@ -87,6 +87,15 @@ namespace MUGB
         private int nextKimDeokPalCaravanTick;
         private int nextTemporaryBeggarCleanupTick;
 
+        // 한국어 의도: 플레이어 관계 초기값(고블린 시작이면 문명 고블린 -35, 나머지 적대)을
+        // "세력마다 딱 한 번" 넣었는지 기록한다. 예전에는 로드할 때마다 다시 넣어서
+        // 선물·외교로 올린 호감도가 세이브를 불러오면 초기값으로 되돌아갔다.
+        private List<int> playerRelationInitializedFactionIds;
+
+        // 한국어 의도: 정착지 0개로 주입된 고블린 세력에 정착지를 채워 넣는 검사를 세력마다
+        // 한 번만 한다. 한 번 검사한 세력은 나중에 플레이어가 정착지를 다 밀어도 되살리지 않는다.
+        private List<int> settlementCheckedFactionIds;
+
         public MGBFactionInjectionComponent(Game game)
         {
         }
@@ -102,6 +111,10 @@ namespace MUGB
             Scribe_Values.Look(ref nextBeggarTravelerTick, "MUGB_nextBeggarTravelerTick", 0);
             Scribe_Values.Look(ref nextKimDeokPalCaravanTick, "MUGB_nextKimDeokPalCaravanTick", 0);
             Scribe_Values.Look(ref nextTemporaryBeggarCleanupTick, "MUGB_nextTemporaryBeggarCleanupTick", 0);
+            // 예전 세이브에는 이 두 목록이 없어 null로 읽힌다. null 자체가 "구버전 세이브" 표시라
+            // 여기서 빈 목록으로 바꾸지 않고 LoadedGame에서 판단한다.
+            Scribe_Collections.Look(ref playerRelationInitializedFactionIds, "MUGB_playerRelationInitializedFactionIds", LookMode.Value);
+            Scribe_Collections.Look(ref settlementCheckedFactionIds, "MUGB_settlementCheckedFactionIds", LookMode.Value);
         }
 
         public override void LoadedGame()
@@ -114,7 +127,23 @@ namespace MUGB
             {
                 playerStartedAsGoblins = DetectGoblinStartFromPlayerPawns();
             }
-            EnsureGoblinFaction(playerStartedAsGoblins, initializeNonGoblinRelations: !nonGoblinRelationsInitialized);
+
+            if (playerRelationInitializedFactionIds == null)
+            {
+                playerRelationInitializedFactionIds = new List<int>();
+                if (relationsInitialized)
+                {
+                    // 구버전 세이브: 고블린 세력은 그동안 로드마다 관계를 받아 왔으니 이미 처리된 것으로 본다.
+                    // 비고블린 세력은 예전 플래그가 켜져 있을 때만 처리된 것이다.
+                    MarkLegacyPlayerRelationsInitialized(nonGoblinRelationsInitialized);
+                }
+            }
+
+            settlementCheckedFactionIds = settlementCheckedFactionIds ?? new List<int>();
+
+            EnsureGoblinFaction();
+            ApplyPendingPlayerRelations(playerStartedAsGoblins);
+            EnsureInjectedGoblinFactionsHaveSettlements();
             Patches.GoblinRitualEligibilityUtility.RemoveInvalidRitualsFromAllIdeos();
             relationsInitialized = true;
             nonGoblinRelationsInitialized = true;
@@ -128,11 +157,70 @@ namespace MUGB
             playerStartedAsGoblins = DetectGoblinStartScenario();
             newGamePlayerStartedAsGoblins = playerStartedAsGoblins;
             newGamePlayerStartedAsGoblinsActive = playerStartedAsGoblins;
-            EnsureGoblinFaction(playerStartedAsGoblins, initializeNonGoblinRelations: true);
+            playerRelationInitializedFactionIds = new List<int>();
+            settlementCheckedFactionIds = new List<int>();
+            EnsureGoblinFaction();
+            ApplyPendingPlayerRelations(playerStartedAsGoblins);
+            EnsureInjectedGoblinFactionsHaveSettlements();
             ApplyNewGameGoblinFactionRelations();
             Patches.GoblinRitualEligibilityUtility.RemoveInvalidRitualsFromAllIdeos();
             relationsInitialized = true;
             nonGoblinRelationsInitialized = true;
+        }
+
+        private void MarkLegacyPlayerRelationsInitialized(bool nonGoblinAlreadyInitialized)
+        {
+            foreach (Faction faction in Find.FactionManager?.AllFactionsListForReading ?? new List<Faction>())
+            {
+                if (faction != null && (IsGoblinFaction(faction) || nonGoblinAlreadyInitialized))
+                {
+                    playerRelationInitializedFactionIds.Add(faction.loadID);
+                }
+            }
+        }
+
+        // 한국어 의도: 아직 초기 관계를 받지 않은 세력에만 한 번 적용한다.
+        // 게임 시작 때는 전부, 이후에는 다른 모드(Faction Discovery 등)가 새로 추가한 세력만 해당된다.
+        private void ApplyPendingPlayerRelations(bool goblinStart)
+        {
+            if (Find.FactionManager == null || playerRelationInitializedFactionIds == null)
+            {
+                return;
+            }
+
+            bool lateAddition = relationsInitialized;
+            foreach (Faction faction in Find.FactionManager.AllFactionsListForReading.ToList())
+            {
+                if (faction == null || faction.IsPlayer || faction.def == null || faction.def.isPlayer
+                    || playerRelationInitializedFactionIds.Contains(faction.loadID))
+                {
+                    continue;
+                }
+
+                // 퀘스트·거지 무리 같은 임시 세력은 관계를 건드리면 퀘스트가 깨진다. 기록도 남기지 않는다.
+                if (faction.temporary)
+                {
+                    continue;
+                }
+
+                // 게임 도중 다른 모드가 만든 숨은 비고블린 세력은 내부용일 수 있어 그대로 둔다.
+                if (lateAddition && faction.Hidden && !IsGoblinFaction(faction))
+                {
+                    playerRelationInitializedFactionIds.Add(faction.loadID);
+                    continue;
+                }
+
+                try
+                {
+                    ApplyPlayerRelation(faction, goblinStart);
+                }
+                catch (Exception ex)
+                {
+                    Log.Warning("[MUGB] Failed to apply initial player relation for " + faction + ".\n" + ex);
+                }
+
+                playerRelationInitializedFactionIds.Add(faction.loadID);
+            }
         }
 
         public override void GameComponentTick()
@@ -149,6 +237,8 @@ namespace MUGB
             {
                 nextTemporaryBeggarCleanupTick = currentTick + GenDate.TicksPerDay;
                 MUGBBeggarFactionUtility.CleanupUnusedTemporaryFactions();
+                // 게임 도중 다른 모드가 추가한 세력도 다음 로드까지 기다리지 않고 초기 관계를 받는다.
+                ApplyPendingPlayerRelations(playerStartedAsGoblins);
             }
 
             // 거지 통행은 스토리텔러를 가리지 않는다. 초반 인육 공급원이 사실상 이것뿐이라
@@ -165,14 +255,16 @@ namespace MUGB
             TickKimDeokPalAmbientEvents(currentTick);
         }
 
-        private static void EnsureGoblinFaction(bool goblinStart, bool initializeNonGoblinRelations)
+        // 한국어 의도: 로드마다 도는 부분이다. 아이콘·이름·이념·리더 같은 "고장 복구"만 하고,
+        // 플레이어 관계는 건드리지 않는다(관계는 ApplyPendingPlayerRelations가 세력당 한 번만).
+        private static void EnsureGoblinFaction()
         {
             if (Find.World == null || Find.FactionManager == null)
             {
                 return;
             }
 
-            RepairExistingGoblinFactions(goblinStart, initializeNonGoblinRelations);
+            RepairExistingGoblinFactions();
 
             foreach (FactionDef factionDef in GoblinFactionDefs())
             {
@@ -181,14 +273,8 @@ namespace MUGB
                     continue;
                 }
 
-                Faction existingGoblinFaction = Find.FactionManager.FirstFactionOfDef(factionDef);
-                if (existingGoblinFaction != null)
+                if (Find.FactionManager.FirstFactionOfDef(factionDef) != null)
                 {
-                    EnsureGoblinFactionIconUsesNeutralTint(existingGoblinFaction);
-                    TryApplyLocalizedGoblinFactionName(existingGoblinFaction, replaceExistingEnglish: true);
-                    ApplyPlayerRelation(existingGoblinFaction, goblinStart);
-                    EnsureGoblinIdeology(existingGoblinFaction);
-                    EnsureLeader(existingGoblinFaction);
                     continue;
                 }
 
@@ -201,33 +287,117 @@ namespace MUGB
                 Find.FactionManager.Add(goblinFaction);
                 EnsureGoblinFactionIconUsesNeutralTint(goblinFaction);
                 TryApplyLocalizedGoblinFactionName(goblinFaction, replaceExistingEnglish: true);
-                ApplyPlayerRelation(goblinFaction, goblinStart);
                 EnsureGoblinIdeology(goblinFaction);
                 EnsureLeader(goblinFaction);
 
-                Log.Message("[MUGB] Added goblin faction " + factionDef.defName + " to this world without creating settlements.");
+                // 정착지는 EnsureInjectedGoblinFactionsHaveSettlements가 바로 이어서 채운다.
+                Log.Message("[MUGB] Added goblin faction " + factionDef.defName + " to this world.");
             }
         }
 
-        private static void RepairExistingGoblinFactions(bool goblinStart, bool initializeNonGoblinRelations)
+        private static void RepairExistingGoblinFactions()
         {
             foreach (Faction faction in Find.FactionManager.AllFactionsListForReading.ToList())
             {
                 if (!IsGoblinFaction(faction))
                 {
-                    if (initializeNonGoblinRelations)
-                    {
-                        ApplyPlayerRelation(faction, goblinStart);
-                    }
                     continue;
                 }
 
                 EnsureGoblinFactionIconUsesNeutralTint(faction);
                 TryApplyLocalizedGoblinFactionName(faction, replaceExistingEnglish: true);
-                ApplyPlayerRelation(faction, goblinStart);
                 EnsureGoblinIdeology(faction);
                 EnsureLeader(faction);
             }
+        }
+
+        // 한국어 의도: 기존 세이브에 MUGB를 넣으면 고블린 세력이 정착지 0개로 주입됐었다.
+        // 그 상태로는 Faction Discovery 같은 모드도 "이미 있는 세력"으로 보고 넘어가서 영영 정착지가 안 생긴다.
+        // 그래서 정착지가 하나도 없고 패배하지도 않은 고블린 세력에 한 번 정착지를 채운다.
+        //
+        // 1.6/1.7 공용으로 두려고 레이어 지정 없는 오래된 API만 쓴다
+        // (WorldObjectDefOf.Settlement, TileFinder.RandomSettlementTileFor(faction) = 지표면).
+        private void EnsureInjectedGoblinFactionsHaveSettlements()
+        {
+            if (Find.World == null || Find.FactionManager == null || Find.WorldObjects == null || settlementCheckedFactionIds == null)
+            {
+                return;
+            }
+
+            foreach (Faction faction in Find.FactionManager.AllFactionsListForReading.ToList())
+            {
+                if (!IsGoblinFaction(faction) || settlementCheckedFactionIds.Contains(faction.loadID))
+                {
+                    continue;
+                }
+
+                settlementCheckedFactionIds.Add(faction.loadID);
+                if (faction.Hidden || faction.temporary || faction.defeated || faction.def.settlementGenerationWeight <= 0f)
+                {
+                    continue;
+                }
+
+                if (Find.WorldObjects.Settlements.Any(s => s.Faction == faction))
+                {
+                    continue;
+                }
+
+                try
+                {
+                    int target = TargetSettlementCountForInjectedFaction(faction);
+                    int spawned = 0;
+                    for (int i = 0; i < target; i++)
+                    {
+                        if (!TrySpawnSettlementFor(faction))
+                        {
+                            break;
+                        }
+
+                        spawned++;
+                    }
+
+                    Log.Message("[MUGB] Created " + spawned + " settlement(s) for goblin faction " + faction.Name + " (" + faction.def.defName + ").");
+                }
+                catch (Exception ex)
+                {
+                    Log.Warning("[MUGB] Failed to create settlements for goblin faction " + faction + ".\n" + ex);
+                }
+            }
+        }
+
+        // 다른 세력들의 평균 정착지 수에 맞춘다. 월드 크기·인구 설정을 따로 계산하지 않아도
+        // 이미 그 설정으로 만들어진 월드의 밀도를 그대로 따라가게 된다.
+        private static int TargetSettlementCountForInjectedFaction(Faction faction)
+        {
+            List<int> counts = Find.WorldObjects.Settlements
+                .Where(s => s.Faction != null && s.Faction != faction && !s.Faction.IsPlayer && !s.Faction.Hidden && !s.Faction.temporary)
+                .GroupBy(s => s.Faction)
+                .Select(g => g.Count())
+                .ToList();
+
+            if (counts.Count == 0)
+            {
+                return 3;
+            }
+
+            return Mathf.Clamp(Mathf.RoundToInt((float)counts.Average()), 2, 12);
+        }
+
+        private static bool TrySpawnSettlementFor(Faction faction)
+        {
+            var tile = TileFinder.RandomSettlementTileFor(faction);
+            // 바닐라는 타일을 못 찾으면 오류 로그 후 0번 타일을 돌려준다. 그 타일에 세우지 않도록 다시 검사한다.
+            if (!TileFinder.IsValidTileForNewSettlement(tile))
+            {
+                return false;
+            }
+
+            Settlement settlement = (Settlement)WorldObjectMaker.MakeWorldObject(WorldObjectDefOf.Settlement);
+            settlement.SetFaction(faction);
+            settlement.Tile = tile;
+            settlement.Name = SettlementNameGenerator.GenerateSettlementName(settlement);
+            Find.WorldObjects.Add(settlement);
+            return true;
         }
 
         internal static bool IsGoblinFaction(Faction faction)

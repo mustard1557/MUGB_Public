@@ -127,6 +127,7 @@ namespace MUGB.Squads
                 Lord lord = LordMaker.MakeNewLord(parms.faction, jobs[i], map, squads[i]);
                 lord.inSignalLeave = parms.inSignalEnd;
                 QuestUtility.AddQuestTag(lord, parms.questTag);
+                MUGB_SquadCommandManager.RegisterSquad(map, lord, squads[i]);
             }
             return false;
         }

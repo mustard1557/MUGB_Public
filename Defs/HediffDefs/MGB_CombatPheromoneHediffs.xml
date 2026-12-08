@@ -16,6 +16,7 @@
         <statFactors>
           <MoveSpeed>1.01</MoveSpeed>
           <MeleeHitChance>1.02</MeleeHitChance>
+          <IncomingDamageFactor>0.99</IncomingDamageFactor>
         </statFactors>
         <statOffsets>
           <PainShockThreshold>0.03</PainShockThreshold>
@@ -28,6 +29,7 @@
           <MoveSpeed>1.02</MoveSpeed>
           <MeleeHitChance>1.04</MeleeHitChance>
           <AimingDelayFactor>0.98</AimingDelayFactor>
+          <IncomingDamageFactor>0.98</IncomingDamageFactor>
         </statFactors>
         <statOffsets>
           <PainShockThreshold>0.06</PainShockThreshold>
@@ -40,9 +42,10 @@
           <MoveSpeed>1.03</MoveSpeed>
           <MeleeHitChance>1.05</MeleeHitChance>
           <AimingDelayFactor>0.97</AimingDelayFactor>
+          <IncomingDamageFactor>0.97</IncomingDamageFactor>
         </statFactors>
         <statOffsets>
-          <PainShockThreshold>0.08</PainShockThreshold>
+          <PainShockThreshold>0.09</PainShockThreshold>
         </statOffsets>
       </li>
       <li>
@@ -53,6 +56,7 @@
           <MeleeHitChance>1.06</MeleeHitChance>
           <AimingDelayFactor>0.96</AimingDelayFactor>
           <MeleeDodgeChance>1.02</MeleeDodgeChance>
+          <IncomingDamageFactor>0.96</IncomingDamageFactor>
         </statFactors>
         <statOffsets>
           <PainShockThreshold>0.10</PainShockThreshold>
@@ -77,9 +81,10 @@
           <MeleeHitChance>1.04</MeleeHitChance>
           <ShootingAccuracyPawn>1.02</ShootingAccuracyPawn>
           <AimingDelayFactor>0.96</AimingDelayFactor>
+          <IncomingDamageFactor>0.975</IncomingDamageFactor>
         </statFactors>
         <statOffsets>
-          <PainShockThreshold>0.07</PainShockThreshold>
+          <PainShockThreshold>0.09</PainShockThreshold>
         </statOffsets>
       </li>
     </stages>

@@ -98,6 +98,14 @@
     </value>
   </Operation>
 
+  <!-- '사냥감에서 사냥꾼으로'의 시작 목재 50개도 미디블 원목으로 바꿉니다. -->
+  <Operation Class="PatchOperationReplace">
+    <xpath>Defs/ScenarioDef[defName="MUGB_HuntedToHunterStart"]/scenario/parts/li[thingDef="WoodLog" and count="50"]/thingDef</xpath>
+    <value>
+      <thingDef>DankPyon_RawWood</thingDef>
+    </value>
+  </Operation>
+
   <!-- ===== 재료를 못 받는 대체품을 쓰는 심볼: 미디블이 있을 때만 재료 복원 =====
        ChunkSlagSteel과 WoodLog는 재료로 만드는 물건이 아닙니다. 그래서 기본 Defs에서는
        재료를 비워 두었습니다. 안 그러면 미디블이 없을 때

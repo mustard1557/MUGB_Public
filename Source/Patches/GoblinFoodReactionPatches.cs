@@ -66,6 +66,7 @@ namespace MUGB
             }
 
             ApplyGoblinFoodBuff(__instance.def, ingester);
+            ApplyFleshRecoveryBuff(__instance, flags, ingester);
             ApplyGoblinFoodThought(__instance.def, ingester);
 
             if ((flags & FoodIngredientFlags.Vegetable) != 0)
@@ -207,6 +208,71 @@ namespace MUGB
                 ingester.health.RemoveHediff(existing);
             }
             ingester.health?.AddHediff(hediff);
+        }
+
+        // 고블린이 살코기를 먹으면 10시간 치유·면역 보정. 특제 요리 쪽이 더 크고, 둘은 겹치지 않는다.
+        // 특제 버프가 남아 있는 동안 일반 인육을 먹으면 특제 쪽을 그대로 둔다(덮어써서 약해지지 않게).
+        private static void ApplyFleshRecoveryBuff(Thing food, FoodIngredientFlags flags, Pawn ingester)
+        {
+            HediffSet hediffs = ingester.health?.hediffSet;
+            if (hediffs == null)
+            {
+                return;
+            }
+
+            HediffDef special = MUGBDefOf.MUGB_GoblinDishRecovery;
+            HediffDef general = MUGBDefOf.MUGB_FleshMealRecovery;
+            if (special == null || general == null)
+            {
+                return;
+            }
+
+            if (IsGoblinSpecialDish(food.def))
+            {
+                RemoveIfPresent(ingester, general);
+                RemoveIfPresent(ingester, special);
+                ingester.health.AddHediff(special);
+                return;
+            }
+
+            bool flesh = (flags & (FoodIngredientFlags.HumanlikeMeat | FoodIngredientFlags.GoblinMeat)) != 0
+                || (food is Corpse corpse && corpse.InnerPawn?.RaceProps?.Humanlike == true);
+            if (!flesh || hediffs.GetFirstHediffOfDef(special) != null)
+            {
+                return;
+            }
+
+            RemoveIfPresent(ingester, general);
+            ingester.health.AddHediff(general);
+        }
+
+        private static void RemoveIfPresent(Pawn pawn, HediffDef def)
+        {
+            Hediff existing = pawn.health.hediffSet.GetFirstHediffOfDef(def);
+            if (existing != null)
+            {
+                pawn.health.RemoveHediff(existing);
+            }
+        }
+
+        private static bool IsGoblinSpecialDish(ThingDef def)
+        {
+            switch (def?.defName)
+            {
+                case "MUGB_Brainstew":
+                case "MUGB_gutsausage":
+                case "MUGB_HBBQ":
+                case "MUGB_GBBQ":
+                case "MUGB_legHBBQ":
+                case "MUGB_legGBBQ":
+                case "MUGB_armHBBQ":
+                case "MUGB_armGBBQ":
+                case "MUGB_excHBBQ":
+                case "MUGB_excGBBQ":
+                    return true;
+                default:
+                    return false;
+            }
         }
 
         private static void ApplyGoblinFoodThought(ThingDef foodDef, Pawn ingester)

@@ -1,0 +1,23 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<Defs>
+  <IncidentDef>
+    <defName>MUGB_RoseKnightRaid</defName>
+    <label>rose knights' unsanctioned sortie</label>
+    <!-- 한국어 표시명: 장미기사단의 무단 출정 -->
+    <!-- 한국어 의도: 바닐라 적 습격과 같은 ThreatBig 사건. 고블린 무리(고블린 스타트 또는 고블린 정착민 보유)에서만 뜬다.
+         세력은 고블린 사냥꾼단, 미디블 오버홀이 있으면 미디블/중세 세력까지. 인원은 전부 14~30세 여성.
+         baseChance 2.0: 큰 위협 중 약 8~10%(코어 기준 약 10%, 아노말리 포함 시 조건 미충족 사건이 많아 체감 비슷). earliestDay 6.
+         쿨다운 없음: 다른 습격처럼 가중치로만 뽑힌다. -->
+    <targetTags>
+      <li>Map_PlayerHome</li>
+    </targetTags>
+    <workerClass>MUGB.IncidentWorker_MUGBRoseKnightRaid</workerClass>
+    <baseChance>2.0</baseChance>
+    <earliestDay>6</earliestDay>
+    <category>ThreatBig</category>
+    <pointsScaleable>true</pointsScaleable>
+    <tale>Raid</tale>
+    <ignoreRecentSelectionWeighting>true</ignoreRecentSelectionWeighting>
+    <canOccurOnAllPlanetLayers>true</canOccurOnAllPlanetLayers>
+  </IncidentDef>
+</Defs>

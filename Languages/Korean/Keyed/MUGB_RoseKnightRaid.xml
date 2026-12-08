@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<LanguageData>
+  <MUGB_RoseKnightRaidLetterLabel>{0}의 장미기사단: 무단 출정</MUGB_RoseKnightRaidLetterLabel>
+  <MUGB_RoseKnightRaidLetterText>{0}의 여성 기사들, 스스로를 '장미기사단'이라 부르는 무리가 깃발을 높이 들고 이곳으로 진군해 옵니다.\n\n이들은 모두 고블린에게 가족을 잃었습니다. 남편과 아버지, 오빠와 남동생, 그리고 친구를. 복수심과 혐오로 뭉친 그녀들은 자신들이 왕국의 남자 기사들보다 더 잘 싸울 수 있다고 굳게 믿고 있으며, 그것을 증명하겠다며 지휘관의 만류를 뿌리치고 멋대로 출병했습니다.\n\n정식 기사단만큼 손발이 맞지는 않지만, 기세만큼은 대단합니다.</MUGB_RoseKnightRaidLetterText>
+  <MUGB_VengefulMaidensRaidLetterLabel>복수의 처녀들: {0}</MUGB_VengefulMaidensRaidLetterLabel>
+  <MUGB_VengefulMaidensRaidLetterText>{0}에 몸담은 여자들이 무리를 지어 이곳으로 몰려옵니다. 사냥꾼들 사이에서 '복수의 처녀들'이라 불리는 이들입니다.\n\n그녀들은 모두 고블린에게 가족을 잃었습니다. 남편과 아버지, 오빠와 남동생, 그리고 친구를. 남자 사냥꾼들보다 자신들이 더 잘 싸울 수 있다고 믿는 그녀들은, 그것을 증명하겠다며 우두머리의 만류를 무시하고 멋대로 사냥에 나섰습니다.\n\n노련한 토벌대만큼 손발이 맞지는 않지만, 증오만큼은 누구보다 깊습니다.</MUGB_VengefulMaidensRaidLetterText>
+  <MUGB_SettingsRoseKnightRaidHeader>여성 습격 (장미기사단 · 복수의 처녀들)</MUGB_SettingsRoseKnightRaidHeader>
+  <MUGB_SettingsRoseKnightRaidPointsLabel>장미기사단·복수의 처녀들 습격 병력: 습격 점수의 {0}%</MUGB_SettingsRoseKnightRaidPointsLabel>
+  <MUGB_SettingsRoseKnightRaidWeightLabel>여성 습격 발생 가중치: {0}% (가중치 {1})</MUGB_SettingsRoseKnightRaidWeightLabel>
+  <MUGB_SettingsRoseKnightRaidWeightDesc>큰 위협 사건 중에서 여성 습격이 뽑히는 정도입니다. 100%(가중치 2)면 큰 위협 중 약 8~10%, 바닐라 적 습격은 가중치 7.4입니다. 0%면 나오지 않습니다.</MUGB_SettingsRoseKnightRaidWeightDesc>
+  <MUGB_SettingsRoseKnightRaidPointsDesc>여성 전투원만으로 이루어진 습격(미디블 세력은 장미기사단, 고블린 사냥꾼단은 복수의 처녀들)의 규모입니다. 정식 부대가 아니라 일반 습격보다 약하게 둡니다(기본 80%).</MUGB_SettingsRoseKnightRaidPointsDesc>
+</LanguageData>

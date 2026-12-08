@@ -53,6 +53,42 @@ namespace MUGB
 
             return MeshPool.GridPlane(size, flip);
         }
+
+        protected override void EnsureMaterialVariantsInitialized(Graphic g)
+        {
+            base.EnsureMaterialVariantsInitialized(g);
+
+            // 워커가 그리기 직전에 감은 눈 / 잃은 부위 그래픽으로 바꿔 끼우는데, 이 그래픽은 노드 목록에 없어
+            // 바닐라가 투명화 재질을 미리 만들지 않는다. 1.7 병렬 렌더링에서는 워커 스레드가 재질을 만들 수 없어
+            // 투명화 상태 고블린이 매 프레임 오류를 낸다. 메인 스레드인 여기서 같이 만들어 둔다.
+            string tuningKey = (Props as PawnRenderNodeProperties_GoblinAddon)?.tuningKey;
+            if (tuningKey.NullOrEmpty())
+            {
+                return;
+            }
+
+            foreach (Rot4 rot in Rot4.AllRotations)
+            {
+                if (GoblinGoneAddonUtility.TryGetGoneGraphic(tuningKey, rot, out Graphic goneGraphic))
+                {
+                    WarmInvisibleMaterial(goneGraphic, rot);
+                }
+
+                if (GoblinClosedEyeUtility.TryGetCachedGraphic(tuningKey, rot, out Graphic closedEyeGraphic))
+                {
+                    WarmInvisibleMaterial(closedEyeGraphic, rot);
+                }
+            }
+        }
+
+        private static void WarmInvisibleMaterial(Graphic graphic, Rot4 rot)
+        {
+            Material material = graphic.MatAt(rot);
+            if (material != null)
+            {
+                InvisibilityMatPool.GetInvisibleMat(material);
+            }
+        }
     }
 
     public static class GoblinClosedEyeUtility
@@ -78,6 +114,17 @@ namespace MUGB
         {
             graphic = null;
             if (!ShouldUseClosedEyes(pawn) || !ClosedTextureExistsFor(tuningKey, facing))
+            {
+                return false;
+            }
+
+            return ClosedEyeGraphics.TryGetValue(tuningKey, out graphic) && graphic != null;
+        }
+
+        public static bool TryGetCachedGraphic(string tuningKey, Rot4 facing, out Graphic graphic)
+        {
+            graphic = null;
+            if (tuningKey == null || !ClosedTextureExistsFor(tuningKey, facing))
             {
                 return false;
             }
