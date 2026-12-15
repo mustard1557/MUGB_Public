@@ -11,13 +11,21 @@ namespace MUGB
     {
         private const int TickInterval = 150;
         private const float GoblinDaysToEmpty = 10f;
-        private const float HobgoblinDaysToEmpty = 6.5f;
+        private const float HobgoblinDaysToEmpty = 8f;
         private const float StableCellDecayFactor = 0.75f;
         private const float UnstableCellDecayFactor = 1.25f;
 
+        // 한국어 참고: 게이지 구간. 평소엔 괜찮다가 오래 굶으면 아픈 구조.
+        //   기분 페널티 50% / 30% / 15%, 경고 45%, 쇠약 40%(이하 단계는 hediff minSeverity 0.6/0.8/0.9)
+        public const float MoodThreshold = 0.5f;
+        public const float MoodThirstThreshold = 0.3f;
+        public const float MoodStarvedThreshold = 0.15f;
+        public const float AlertThreshold = 0.45f;
+        public const float WeaknessThreshold = 0.4f;
+
         public Need_FleshCraving(Pawn pawn) : base(pawn)
         {
-            threshPercents = new List<float> { 0.15f, 0.35f, 0.6f };
+            threshPercents = new List<float> { MoodStarvedThreshold, MoodThirstThreshold, WeaknessThreshold, MoodThreshold };
         }
 
         public override int GUIChangeArrow => -1;
@@ -53,15 +61,15 @@ namespace MUGB
         {
             get
             {
-                if (CurLevelPercentage <= 0.15f)
+                if (CurLevelPercentage <= MoodStarvedThreshold)
                 {
                     return 2;
                 }
-                if (CurLevelPercentage <= 0.35f)
+                if (CurLevelPercentage <= MoodThirstThreshold)
                 {
                     return 1;
                 }
-                if (CurLevelPercentage <= 0.6f)
+                if (CurLevelPercentage <= MoodThreshold)
                 {
                     return 0;
                 }
@@ -82,6 +90,9 @@ namespace MUGB
                 factor *= UnstableCellDecayFactor;
             }
 
+            int percent = MUGBMod.Settings?.fleshCravingDecayPercent ?? 100;
+            factor *= Mathf.Clamp(percent, 50, 200) / 100f;
+
             return TickInterval / (GenDate.TicksPerDay * daysToEmpty) * factor;
         }
 
@@ -93,7 +104,7 @@ namespace MUGB
             }
 
             Hediff hediff = pawn.health.hediffSet.GetFirstHediffOfDef(MUGBDefOf.MUGB_FleshCravingWeakness);
-            if (CurLevelPercentage > 0.6f)
+            if (CurLevelPercentage > WeaknessThreshold)
             {
                 if (hediff != null)
                 {
@@ -109,6 +120,77 @@ namespace MUGB
             }
 
             hediff.Severity = Mathf.Clamp01(1f - CurLevelPercentage);
+        }
+    }
+
+    // 한국어 의도: 쇠약 직전(45%)부터 오른쪽 흰 글씨 경고. 정착민 목록 스캔은 250틱마다 한 번만 한다.
+    public sealed class Alert_MUGBFleshCraving : Alert
+    {
+        private const int RefreshIntervalTicks = 250;
+
+        private readonly List<Pawn> cravingPawns = new List<Pawn>();
+        private int nextRefreshTick = -1;
+
+        public Alert_MUGBFleshCraving()
+        {
+            defaultPriority = AlertPriority.Medium;
+        }
+
+        public override AlertReport GetReport()
+        {
+            RefreshCache();
+            return AlertReport.CulpritsAre(cravingPawns);
+        }
+
+        public override string GetLabel()
+        {
+            RefreshCache();
+            return "MUGB_FleshCravingAlertLabel".Translate(cravingPawns.Count);
+        }
+
+        public override TaggedString GetExplanation()
+        {
+            RefreshCache();
+            System.Text.StringBuilder names = new System.Text.StringBuilder();
+            for (int i = 0; i < cravingPawns.Count; i++)
+            {
+                Pawn p = cravingPawns[i];
+                Need_FleshCraving need = p.needs?.TryGetNeed<Need_FleshCraving>();
+                names.Append("  - ").Append(p.LabelShort);
+                if (need != null)
+                {
+                    names.Append(" (").Append(need.CurLevelPercentage.ToStringPercent()).Append(")");
+                }
+                names.AppendLine();
+            }
+            return "MUGB_FleshCravingAlertDesc".Translate(names.ToString().TrimEndNewlines());
+        }
+
+        private void RefreshCache()
+        {
+            int now = Find.TickManager?.TicksGame ?? 0;
+            if (nextRefreshTick >= 0 && now < nextRefreshTick && now >= nextRefreshTick - RefreshIntervalTicks)
+            {
+                return;
+            }
+
+            nextRefreshTick = now + RefreshIntervalTicks;
+            cravingPawns.Clear();
+            if (Current.ProgramState != ProgramState.Playing)
+            {
+                return;
+            }
+
+            List<Pawn> colonists = PawnsFinder.AllMaps_FreeColonistsSpawned;
+            for (int i = 0; i < colonists.Count; i++)
+            {
+                Pawn p = colonists[i];
+                Need_FleshCraving need = p?.needs?.TryGetNeed<Need_FleshCraving>();
+                if (need != null && need.CurLevelPercentage <= Need_FleshCraving.AlertThreshold)
+                {
+                    cravingPawns.Add(p);
+                }
+            }
         }
     }
 
@@ -175,11 +257,11 @@ namespace MUGB
             float baseAmount = Mathf.Clamp(nutritionWanted, 0.05f, 1f);
             switch (kind)
             {
-                // 기준: 갈망 게이지는 고블린 기준 9.5일에 1.0이 빠지므로 하루 약 0.105입니다.
+                // 기준: 갈망 게이지는 고블린 기준 10일에 1.0이 빠지므로 하루 약 0.1입니다.
                 // 배부르게 한 끼 먹었을 때 며칠을 버티는지로 환산해 잡았습니다.
-                //   인육 0.25 -> 약 2.4일
-                //   고블린 고기 0.375 -> 약 3.5일 (인육의 정확히 1.5배)
-                //   고블린 장기 0.50 -> 약 4.8일 (고블린 고기의 약 1.33배, 기존 등급 간격 유지)
+                //   인육 0.25 -> 약 2.5일
+                //   고블린 고기 0.375 -> 약 3.75일 (인육의 정확히 1.5배)
+                //   고블린 장기 0.50 -> 약 5일 (고블린 고기의 약 1.33배, 기존 등급 간격 유지)
                 case FleshFoodKind.Humanlike:
                     return baseAmount * 0.25f;
                 case FleshFoodKind.Goblin:

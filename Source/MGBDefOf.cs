@@ -16,6 +16,7 @@ namespace MUGB
         public static FactionDef MUGB_GoblinSavageMedieval;
         public static FactionDef MUGB_GoblinCultists;
         public static FactionDef MUGB_GoblinHunters;
+        public static FactionDef MUGB_RoseKnights;
         public static FactionDef MUGB_NeutralBeggarBand;
         public static FactionDef MUGB_PlayerGoblinFaction;
         public static IncidentDef MUGB_BeggarTravelerGroup;

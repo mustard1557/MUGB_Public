@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LanguageData>
+  <MUGB_Make_MaidenChiton.label>외어깨 키톤 만들기</MUGB_Make_MaidenChiton.label>
+  <MUGB_Make_MaidenChiton.description>천이나 양털로 외어깨 키톤을 만듭니다.</MUGB_Make_MaidenChiton.description>
+  <MUGB_Make_MaidenChiton.jobString>외어깨 키톤 만드는 중.</MUGB_Make_MaidenChiton.jobString>
+  <MUGB_Make_MaidenPeplos.label>페플로스 만들기</MUGB_Make_MaidenPeplos.label>
+  <MUGB_Make_MaidenPeplos.description>천이나 양털로 페플로스를 만듭니다.</MUGB_Make_MaidenPeplos.description>
+  <MUGB_Make_MaidenPeplos.jobString>페플로스 만드는 중.</MUGB_Make_MaidenPeplos.jobString>
+</LanguageData>

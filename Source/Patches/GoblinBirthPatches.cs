@@ -1269,9 +1269,15 @@ namespace MUGB.Patches
         // 어느 출산 경로가 실제로 도는지, 그 시점에 어미가 정말 내 죄수로 잡히는지는
         // 코드만 읽어서는 확정할 수 없습니다. 개발자 모드가 꺼져 있으면 아무것도 하지 않으므로
         // 평소 플레이에는 비용이 없습니다.
+        // 진단이 끝나 기본으로 끈다. 개발자 모드를 켜 둔 유저에게 동물 출산마다 로그가 쌓이고
+        // (Log.Message는 스택 추적까지 만들어 비싸다) 로그 창이 계속 뜬다는 제보가 있었다.
+        // 다시 추적할 때만 true로 바꿔 빌드한다.
+        private const bool BirthGuestStatusDiagnostics = false;
+
         internal static void LogBirthGuestStatus(string where, Pawn child, Pawn mother, string outcome)
         {
-            if (!Prefs.DevMode)
+#pragma warning disable CS0162 // 진단 스위치가 꺼져 있으면 아래는 도달하지 않는다.
+            if (!BirthGuestStatusDiagnostics || !Prefs.DevMode)
             {
                 return;
             }
@@ -1288,6 +1294,7 @@ namespace MUGB.Patches
                 + " 내죄수=" + (mother?.IsPrisonerOfColony.ToString() ?? "?")
                 + " 내노예=" + (mother?.IsSlaveOfColony.ToString() ?? "?")
                 + " | 결과=" + outcome);
+#pragma warning restore CS0162
         }
 
         internal static void ApplyBirthGuestStatus(Pawn child, Pawn geneticMother)

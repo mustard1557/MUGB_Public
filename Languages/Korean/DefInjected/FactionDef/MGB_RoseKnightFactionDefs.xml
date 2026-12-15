@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LanguageData>
+  <MUGB_RoseKnights.label>장미기사단</MUGB_RoseKnights.label>
+  <MUGB_RoseKnights.description>어느 왕국에도 속하지 않은 여성 기사단입니다. 모두 고블린에게 가족을 잃었고, 왕국들이 토벌에 나서지 않자 스스로 칼을 들었습니다. 영지도 주군도 없이 고블린 무리를 찾아 떠돕니다.</MUGB_RoseKnights.description>
+  <MUGB_RoseKnights.fixedName>장미기사단</MUGB_RoseKnights.fixedName>
+  <MUGB_RoseKnights.pawnSingular>장미기사</MUGB_RoseKnights.pawnSingular>
+  <MUGB_RoseKnights.pawnsPlural>장미기사들</MUGB_RoseKnights.pawnsPlural>
+  <MUGB_RoseKnights.leaderTitle>기사단장</MUGB_RoseKnights.leaderTitle>
+</LanguageData>

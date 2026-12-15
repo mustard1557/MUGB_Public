@@ -1,10 +1,11 @@
-using System;
+﻿using System;
 using System.Collections.Generic;
 using System.Linq;
 using HarmonyLib;
 using RimWorld;
 using UnityEngine;
 using Verse;
+using Verse.AI.Group;
 
 namespace MUGB
 {
@@ -39,6 +40,11 @@ namespace MUGB
                 parms.faction = null;
             }
 
+            if (parms.faction == null)
+            {
+                parms.faction = PickRoseKnightFaction(parms);
+            }
+
             return base.TryResolveRaidFaction(parms);
         }
 
@@ -58,32 +64,108 @@ namespace MUGB
         protected override bool TryExecuteWorker(IncidentParms parms)
         {
             RoseKnightGenerationContext.Begin();
+            lastSpawnedPawns = null;
             try
             {
-                return base.TryExecuteWorker(parms);
+                bool result = base.TryExecuteWorker(parms);
+                if (result)
+                {
+                    // 로드(Lord)는 PostProcessSpawnedPawns 뒤에 만들어지므로 여기서 등록한다.
+                    MUGBRoseKnightLordTracker.Register(lastSpawnedPawns);
+                }
+                return result;
             }
             finally
             {
+                lastSpawnedPawns = null;
                 RoseKnightGenerationContext.End();
             }
         }
 
-        // 한국어 의도: 고블린 사냥꾼단이면 "복수의 처녀들", 그 외(미디블·중세 세력)면 "○○의 장미기사단".
+        // 한국어 의도: 세 갈래를 같은 비중으로 뽑는다.
+        //   복수의 처녀들(사냥꾼단) 1 : 독립 장미기사단 1 : 미디블 귀족가 장미기사단(전부 합쳐) 1
+        // 미디블이 없으면 처녀들과 독립 기사단이 반반. 미디블이 있으면 장미기사단 안에서 독립과 귀족가가 반반.
+        // 귀족가가 여러 개면 그 1을 나눠 가진다. 뽑을 수 있는 후보가 없으면 null(바닐라 추첨으로 넘어감).
+        private Faction PickRoseKnightFaction(IncidentParms parms)
+        {
+            List<Faction> others = new List<Faction>();
+            Faction maidens = null;
+            Faction order = null;
+            List<Faction> factions = Find.FactionManager.AllFactionsListForReading;
+            for (int i = 0; i < factions.Count; i++)
+            {
+                Faction f = factions[i];
+                if (f == null || !f.HostileTo(Faction.OfPlayer) || !FactionCanBeGroupSource(f, parms))
+                {
+                    continue;
+                }
+
+                if (f.def == MUGBDefOf.MUGB_GoblinHunters)
+                {
+                    maidens = maidens ?? f;
+                }
+                else if (f.def == MUGBDefOf.MUGB_RoseKnights)
+                {
+                    order = order ?? f;
+                }
+                else
+                {
+                    others.Add(f);
+                }
+            }
+
+            List<KeyValuePair<Faction, float>> weighted = new List<KeyValuePair<Faction, float>>();
+            if (maidens != null)
+            {
+                weighted.Add(new KeyValuePair<Faction, float>(maidens, 1f));
+            }
+            if (order != null)
+            {
+                weighted.Add(new KeyValuePair<Faction, float>(order, 1f));
+            }
+            for (int i = 0; i < others.Count; i++)
+            {
+                weighted.Add(new KeyValuePair<Faction, float>(others[i], 1f / others.Count));
+            }
+
+            if (weighted.Count == 0)
+            {
+                return null;
+            }
+            return weighted.RandomElementByWeight(pair => pair.Value).Key;
+        }
+
+        // 한국어 의도: 고블린 사냥꾼단이면 "복수의 처녀들", 독립 장미기사단이면 "장미기사단의 습격",
+        // 그 외(미디블·중세 세력)면 "○○의 장미기사단: 무단 출정".
         private static bool IsVengefulMaidens(IncidentParms parms)
         {
             return parms.faction?.def == MUGBDefOf.MUGB_GoblinHunters;
         }
 
+        private static bool IsIndependentOrder(IncidentParms parms)
+        {
+            return parms.faction?.def != null && parms.faction.def == MUGBDefOf.MUGB_RoseKnights;
+        }
+
+        private static string LetterKeyPrefix(IncidentParms parms)
+        {
+            if (IsVengefulMaidens(parms))
+            {
+                return "MUGB_VengefulMaidensRaidLetter";
+            }
+            return IsIndependentOrder(parms) ? "MUGB_RoseKnightOrderRaidLetter" : "MUGB_RoseKnightRaidLetter";
+        }
+
         protected override string GetLetterLabel(IncidentParms parms)
         {
-            string key = IsVengefulMaidens(parms) ? "MUGB_VengefulMaidensRaidLetterLabel" : "MUGB_RoseKnightRaidLetterLabel";
+            string key = LetterKeyPrefix(parms) + "Label";
             return key.Translate(parms.faction?.Name ?? "?");
         }
 
         protected override string GetLetterText(IncidentParms parms, List<Pawn> pawns)
         {
             // 로어 문단 + 바닐라 습격 편지(도착 방식·전략·지휘관) 그대로.
-            string key = IsVengefulMaidens(parms) ? "MUGB_VengefulMaidensRaidLetterText" : "MUGB_RoseKnightRaidLetterText";
+            string key = LetterKeyPrefix(parms) + "Text";
             string lore = key.Translate(parms.faction?.Name ?? "?").Resolve();
             return lore + "\n\n" + base.GetLetterText(parms, pawns);
         }
@@ -94,10 +176,15 @@ namespace MUGB
         private const float MisandristChance = 0.7f;
         private const float FeminineChance = 0.3f;
 
+        private static List<Pawn> lastSpawnedPawns;
+
         protected override void PostProcessSpawnedPawns(IncidentParms parms, List<Pawn> pawns)
         {
             base.PostProcessSpawnedPawns(parms, pawns);
-            if (!IsVengefulMaidens(parms))
+            lastSpawnedPawns = pawns;
+            bool maidens = IsVengefulMaidens(parms);
+            RoseKnightApparelUtility.Apply(pawns, maidens, parms.target as Map);
+            if (!maidens)
             {
                 RoseKnightEquipmentUtility.UpgradeGear(pawns);
             }
@@ -151,7 +238,7 @@ namespace MUGB
                 return false;
             }
 
-            if (def == MUGBDefOf.MUGB_GoblinHunters)
+            if (def == MUGBDefOf.MUGB_GoblinHunters || def == MUGBDefOf.MUGB_RoseKnights)
             {
                 return true;
             }
@@ -182,7 +269,7 @@ namespace MUGB
         }
 
         // 고블린 스타트이거나, 자유 정착민 중에 고블린이 있으면 "고블린 무리"로 본다.
-        private static bool IsGoblinColony()
+        internal static bool IsGoblinColony()
         {
             if (Find.Scenario?.AllParts?.Any(part => part is ScenPart_MUGB_GoblinStartMarker) == true)
             {
@@ -348,6 +435,236 @@ namespace MUGB
         }
     }
 
+    // 한국어 의도: 장미기사단 전용 장비 입히기.
+    //   장미기사단(미디블 귀족가): 흉갑 60%. 투구는 가문 문장 투구를 살리려고 그대로 둔다.
+    //   복수의 처녀들: 근접병만 흉갑 40%(그중 절반은 깃털 투구도), 그리스풍 여성복은 누구나 낮은 확률(20%).
+    //   독립 장미기사단(병종 확장 있음): 바닐라 의상 생성은 끄고(apparelTags가 아무것도 안 맞음) 여기서 전부 입힌다.
+    //     옷: 키톤/페플로스(dressChance) 아니면 바닐라 몸싸개 → 흉갑·투구(병종 확률)
+    //     → 추우면(바깥 0℃ 미만) 흉갑 없는 폰만 파카
+    //     → 미디블 오버홀이 켜져 있으면 낮은 확률(moFillChance)로 빈 자리(겹치지 않는 부위)를 MO 장비로 채운다.
+    // 총잡이에게 판금을 입히는 건 설정상 어색해서 원거리병은 흉갑을 받지 않는다.
+    public class RoseKnightGearExtension : DefModExtension
+    {
+        public float moFillChance = 0.3f;
+        public float cuirassChance;
+        public float helmetChance;
+        public float visorHelmShare = 0.5f;
+        public float dressChance;
+    }
+
+    public static class RoseKnightApparelUtility
+    {
+        private const float KnightCuirassChance = 0.6f;
+        private const float MaidenMeleeCuirassChance = 0.4f;
+        private const float MaidenHelmetWithCuirassChance = 0.5f;
+        private const float MaidenDressChance = 0.2f;
+
+        private static ThingDef cuirass;
+        private static ThingDef[] helmets;
+        private static ThingDef[] dresses;
+        private static ThingDef tribalwear;
+        private static ThingDef parka;
+        private static List<ThingDef> moFill;
+        private static bool resolved;
+
+        private const float ParkaBelowTemperature = 0f;
+        private const int MoFillMaxItems = 2;
+
+        // MO 병사용 태그(가문 문장·이름 붙은 장비는 제외). 이 태그가 붙은 MO 의상만 빈 자리 채우기 후보.
+        private static readonly HashSet<string> MoFillTags = new HashSet<string>
+        {
+            "DankPyon_Footman", "DankPyon_FootmanHelmet", "DankPyon_Knight", "DankPyon_KnightHelmet",
+            "DankPyon_Archer", "DankPyon_ArbalesterHelmet", "MedievalMilitaryBasic", "MedievalMilitaryDecent"
+        };
+
+        private static void Resolve()
+        {
+            if (resolved)
+            {
+                return;
+            }
+            resolved = true;
+            cuirass = DefDatabase<ThingDef>.GetNamedSilentFail("MUGB_Apparel_RoseKnightCuirass");
+            helmets = new[]
+            {
+                DefDatabase<ThingDef>.GetNamedSilentFail("MUGB_Apparel_RoseKnightVisorHelm"),
+                DefDatabase<ThingDef>.GetNamedSilentFail("MUGB_Apparel_RoseKnightCrestedHelm")
+            }.Where(d => d != null).ToArray();
+            dresses = new[]
+            {
+                DefDatabase<ThingDef>.GetNamedSilentFail("MUGB_Apparel_MaidenChiton"),
+                DefDatabase<ThingDef>.GetNamedSilentFail("MUGB_Apparel_MaidenPeplos")
+            }.Where(d => d != null).ToArray();
+            tribalwear = DefDatabase<ThingDef>.GetNamedSilentFail("Apparel_TribalA");
+            parka = DefDatabase<ThingDef>.GetNamedSilentFail("Apparel_Parka");
+
+            moFill = new List<ThingDef>();
+            if (ModsConfig.IsActive("DankPyon.Medieval.Overhaul"))
+            {
+                foreach (ThingDef def in DefDatabase<ThingDef>.AllDefsListForReading)
+                {
+                    if (def.apparel?.tags == null || def.modContentPack == null
+                        || !string.Equals(def.modContentPack.PackageId, "dankpyon.medieval.overhaul", StringComparison.OrdinalIgnoreCase)
+                        || def.apparel.gender == Gender.Male || def.generateCommonality <= 0f)
+                    {
+                        continue;
+                    }
+                    if (def.apparel.tags.Any(tag => MoFillTags.Contains(tag)))
+                    {
+                        moFill.Add(def);
+                    }
+                }
+            }
+        }
+
+        public static void Apply(List<Pawn> pawns, bool maidens, Map map = null)
+        {
+            if (pawns.NullOrEmpty())
+            {
+                return;
+            }
+            Resolve();
+
+            for (int i = 0; i < pawns.Count; i++)
+            {
+                Pawn pawn = pawns[i];
+                if (pawn?.RaceProps?.Humanlike != true || pawn.apparel == null || pawn.gender != Gender.Female)
+                {
+                    continue;
+                }
+
+                try
+                {
+                    RoseKnightGearExtension gear = pawn.kindDef?.GetModExtension<RoseKnightGearExtension>();
+                    if (gear != null)
+                    {
+                        ApplyFromExtension(pawn, gear, map);
+                        continue;
+                    }
+
+                    if (!maidens)
+                    {
+                        if (Rand.Chance(KnightCuirassChance))
+                        {
+                            TryWear(pawn, cuirass, true);
+                        }
+                        continue;
+                    }
+
+                    bool ranged = pawn.equipment?.Primary?.def?.IsRangedWeapon == true;
+                    if (Rand.Chance(MaidenDressChance) && dresses.Length > 0)
+                    {
+                        TryWear(pawn, dresses.RandomElement(), false);
+                    }
+                    if (!ranged && Rand.Chance(MaidenMeleeCuirassChance) && TryWear(pawn, cuirass, true)
+                        && helmets.Length > 0 && Rand.Chance(MaidenHelmetWithCuirassChance))
+                    {
+                        TryWear(pawn, helmets.RandomElement(), true);
+                    }
+                }
+                catch (Exception ex)
+                {
+                    Log.WarningOnce("[MUGB] Rose knight apparel failed for " + pawn + ": " + ex.Message, 0x524B4150);
+                }
+            }
+        }
+
+        // 독립 장미기사단: 병종별 확률. 옷 → 흉갑 → 투구 순서로 입혀야 겉옷이 속옷을 벗기지 않는다.
+        private static void ApplyFromExtension(Pawn pawn, RoseKnightGearExtension gear, Map map)
+        {
+            // 바닐라가 체온용으로 끼워 준 옷 등은 모두 치우고 처음부터 입힌다.
+            List<Apparel> old = pawn.apparel.WornApparel;
+            for (int i = old.Count - 1; i >= 0; i--)
+            {
+                Apparel a = old[i];
+                pawn.apparel.Remove(a);
+                a.Destroy();
+            }
+
+            bool dressed = dresses.Length > 0 && Rand.Chance(gear.dressChance)
+                && TryWear(pawn, dresses.RandomElement(), false);
+            if (!dressed)
+            {
+                TryWear(pawn, tribalwear, false);
+            }
+
+            bool armored = Rand.Chance(gear.cuirassChance) && TryWear(pawn, cuirass, true);
+            if (helmets.Length > 0 && Rand.Chance(gear.helmetChance))
+            {
+                ThingDef helmet = helmets.Length > 1
+                    ? (Rand.Chance(gear.visorHelmShare) ? helmets[0] : helmets[1])
+                    : helmets[0];
+                TryWear(pawn, helmet, true);
+            }
+
+            if (!armored && parka != null && map != null
+                && map.mapTemperature.OutdoorTemp < ParkaBelowTemperature)
+            {
+                TryWear(pawn, parka, false);
+            }
+
+            if (moFill.Count > 0 && Rand.Chance(gear.moFillChance))
+            {
+                FillWithMedieval(pawn);
+            }
+        }
+
+        // 이미 입은 것과 겹치지 않는 MO 장비만 고른다(아무것도 벗기지 않음). 최대 2점.
+        private static void FillWithMedieval(Pawn pawn)
+        {
+            BodyDef body = pawn.RaceProps.body;
+            for (int n = 0; n < MoFillMaxItems; n++)
+            {
+                List<Apparel> worn = pawn.apparel.WornApparel;
+                IEnumerable<ThingDef> fits = moFill.Where(def =>
+                    def.apparel.PawnCanWear(pawn) && ApparelUtility.HasPartsToWear(pawn, def)
+                    && worn.All(w => ApparelUtility.CanWearTogether(def, w.def, body)));
+                if (!fits.TryRandomElementByWeight(def => def.generateCommonality, out ThingDef pick))
+                {
+                    return;
+                }
+                bool metal = pick.stuffCategories?.Contains(StuffCategoryDefOf.Metallic) == true;
+                TryWear(pawn, pick, metal);
+            }
+        }
+
+        private static bool TryWear(Pawn pawn, ThingDef def, bool metal)
+        {
+            if (def == null || !ApparelUtility.HasPartsToWear(pawn, def)
+                || !def.apparel.PawnCanWear(pawn))
+            {
+                return false;
+            }
+
+            ThingDef stuff = null;
+            if (def.MadeFromStuff)
+            {
+                stuff = metal ? ThingDefOf.Steel : GenStuff.RandomStuffInexpensiveFor(def, pawn.Faction);
+                if (stuff == null || !GenStuff.AllowedStuffsFor(def).Contains(stuff))
+                {
+                    stuff = GenStuff.DefaultStuffFor(def);
+                }
+            }
+
+            Apparel apparel = (Apparel)ThingMaker.MakeThing(def, stuff);
+            PawnGenerator.PostProcessGeneratedGear(apparel, pawn);
+
+            List<Apparel> worn = pawn.apparel.WornApparel;
+            for (int i = worn.Count - 1; i >= 0; i--)
+            {
+                Apparel old = worn[i];
+                if (!ApparelUtility.CanWearTogether(def, old.def, pawn.RaceProps.body))
+                {
+                    pawn.apparel.Remove(old);
+                    old.Destroy();
+                }
+            }
+
+            pawn.apparel.Wear(apparel, false);
+            return apparel.Wearer == pawn;
+        }
+    }
+
     // 한국어 의도: 소수정예 — 무기·옷 품질을 조금 올리고 내구도를 가득 채운다.
     // 보통 30% / 좋음 50% / 훌륭함 20%(걸작 없음). "잘 차려입은 부대" 정도로만. 원래 더 좋은 품질이면 그대로 둔다.
     public static class RoseKnightEquipmentUtility
@@ -420,9 +737,27 @@ namespace MUGB
 
         public static void Postfix(FactionDef __instance, ref float __result)
         {
-            if (__instance == null || __instance != MUGBDefOf.MUGB_GoblinHunters
-                || RoseKnightGenerationContext.Active || __result <= 0f)
+            if (__instance == null || RoseKnightGenerationContext.Active || __result <= 0f)
             {
+                return;
+            }
+
+            // 독립 장미기사단은 장미기사단 사건 전용. 일반 습격 후보에서는 뺀다.
+            if (__instance == MUGBDefOf.MUGB_RoseKnights)
+            {
+                __result = 0f;
+                return;
+            }
+
+            if (__instance != MUGBDefOf.MUGB_GoblinHunters)
+            {
+                return;
+            }
+
+            // 사냥꾼단은 고블린을 쫓는 세력이라 고블린이 없는 정착지에는 일반 습격을 오지 않는다.
+            if (!IncidentWorker_MUGBRoseKnightRaid.IsGoblinColony())
+            {
+                __result = 0f;
                 return;
             }
 
@@ -590,6 +925,91 @@ namespace MUGB
                 RoseKnightGenerationContext.ResetDepth();
             }
             return __exception;
+        }
+    }
+
+    // 한국어 의도: 소수 장미기사단(처음 인원 N명 이하)은 피해를 입어도 도주하지 않고 끝까지 싸운다.
+    // N명 초과는 바닐라 도주 규칙(세력의 attackersDownPercentageRangeForAutoFlee) 그대로.
+    // 시간 초과 포기·정착지 피해 만족 후 퇴각 같은 다른 퇴각은 건드리지 않는다.
+    // 비용: 로드 신호(폰 잃음 등)가 올 때만 판정하며 틱마다 돌지 않는다.
+    public class MUGBRoseKnightLordTracker : GameComponent
+    {
+        private HashSet<int> lordIds = new HashSet<int>();
+
+        public MUGBRoseKnightLordTracker(Game game)
+        {
+        }
+
+        public static MUGBRoseKnightLordTracker Instance => Current.Game?.GetComponent<MUGBRoseKnightLordTracker>();
+
+        public static int NoFleeMaxPawns => Mathf.Clamp(MUGBMod.Settings?.roseKnightNoFleeMaxPawns ?? 4, 0, 10);
+
+        public static void Register(List<Pawn> pawns)
+        {
+            MUGBRoseKnightLordTracker tracker = Instance;
+            if (tracker == null || pawns == null)
+            {
+                return;
+            }
+
+            for (int i = 0; i < pawns.Count; i++)
+            {
+                Lord lord = pawns[i]?.GetLord();
+                if (lord != null)
+                {
+                    tracker.lordIds.Add(lord.loadID);
+                }
+            }
+        }
+
+        public bool Contains(Lord lord)
+        {
+            return lord != null && lordIds.Contains(lord.loadID);
+        }
+
+        public override void ExposeData()
+        {
+            if (Scribe.mode == LoadSaveMode.Saving)
+            {
+                // 이미 끝난 습격의 로드 번호는 버린다.
+                HashSet<int> alive = new HashSet<int>();
+                List<Map> maps = Find.Maps;
+                for (int m = 0; m < maps.Count; m++)
+                {
+                    List<Lord> lords = maps[m].lordManager.lords;
+                    for (int l = 0; l < lords.Count; l++)
+                    {
+                        if (lordIds.Contains(lords[l].loadID))
+                        {
+                            alive.Add(lords[l].loadID);
+                        }
+                    }
+                }
+                lordIds = alive;
+            }
+
+            Scribe_Collections.Look(ref lordIds, "roseKnightLordIds", LookMode.Value);
+            if (lordIds == null)
+            {
+                lordIds = new HashSet<int>();
+            }
+        }
+    }
+
+    [HarmonyPatch(typeof(Trigger_FractionPawnsLost), nameof(Trigger_FractionPawnsLost.ActivateOn))]
+    public static class Trigger_FractionPawnsLost_RoseKnightPatch
+    {
+        public static void Postfix(Lord __0, ref bool __result)
+        {
+            if (!__result || __0 == null || __0.numPawnsEverGained > MUGBRoseKnightLordTracker.NoFleeMaxPawns)
+            {
+                return;
+            }
+
+            if (MUGBRoseKnightLordTracker.Instance?.Contains(__0) == true)
+            {
+                __result = false;
+            }
         }
     }
 }

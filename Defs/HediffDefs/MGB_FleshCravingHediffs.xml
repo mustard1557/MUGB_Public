@@ -11,7 +11,7 @@
     <stages>
       <li>
         <label>craving</label>
-        <minSeverity>0.50</minSeverity>
+        <minSeverity>0.60</minSeverity>
         <statOffsets>
           <MoveSpeed>-0.10</MoveSpeed>
         </statOffsets>

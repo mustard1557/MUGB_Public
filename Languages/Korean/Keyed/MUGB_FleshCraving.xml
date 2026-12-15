@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LanguageData>
+  <MUGB_FleshCravingAlertLabel>인육 갈망 ({0}명)</MUGB_FleshCravingAlertLabel>
+  <MUGB_FleshCravingAlertDesc>고블린은 세포 불안정성 때문에 생명 유지에 필요한 물질을 스스로 만들어내지 못합니다. 인육을 섭취해 이를 보충해야 하며, 오래 굶으면 몸이 쇠약해지고 정신이 흐려집니다.\n\n곧 쇠약해질 고블린:\n{0}\n\n인육이나 고블린 고기·장기가 들어간 음식을 먹이세요. 고블린 고기와 장기는 더 오래 버팁니다.</MUGB_FleshCravingAlertDesc>
+  <MUGB_SettingsFleshCravingHeader>인육 갈망</MUGB_SettingsFleshCravingHeader>
+  <MUGB_SettingsFleshCravingDecayLabel>갈망 감소 속도: {0}%</MUGB_SettingsFleshCravingDecayLabel>
+  <MUGB_SettingsFleshCravingDecayDesc>100% 기준으로 고블린은 10일, 홉고블린은 8일에 게이지가 다 닳습니다. 값이 낮을수록 천천히 닳습니다.</MUGB_SettingsFleshCravingDecayDesc>
+</LanguageData>

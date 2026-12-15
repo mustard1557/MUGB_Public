@@ -1,0 +1,203 @@
+<?xml version="1.0" encoding="utf-8"?>
+<Defs>
+
+  <!--
+    KO intent: 독립 장미기사단. 어느 왕국에도 속하지 않은 여성 기사단으로, 미디블 오버홀이 없어도
+    "장미기사단의 습격" 사건에 나온다. 숨겨진 영구 적대 세력이며 정착지는 없다.
+    - 월드에는 MGBFactionInjectionComponent가 주입한다(새 게임·기존 세이브 모두).
+    - 일반 습격에는 나오지 않는다(RaidCommonalityFromPoints 패치가 사건 밖에서 0으로 막음).
+    - 장비: 바닐라 중세 무기 + 평상복(추우면 파카). 흉갑·깃털 투구·키톤/페플로스는
+      병종별 MUGB.RoseKnightGearExtension 확률로 사건 코드가 입힌다.
+    - 전원 여성(fixedGender). 사건 안에서는 나이 14~30·Female 체형으로 다시 맞춘다.
+  -->
+
+  <FactionDef ParentName="OutlanderRoughBase">
+    <defName>MUGB_RoseKnights</defName>
+    <label>Rose Knights</label>
+    <!-- 한국어 표시명: 장미기사단 -->
+    <description>A sworn order of women knights who answer to no kingdom. Every one of them lost family to goblins, and when the kingdoms would not march, they took up the sword themselves. Landless and lordless, they wander in search of goblin warbands.</description>
+    <fixedName>Rose Knights</fixedName>
+    <pawnSingular>rose knight</pawnSingular>
+    <pawnsPlural>rose knights</pawnsPlural>
+    <hidden>true</hidden>
+    <!-- 영구 적대 아님: 고블린 스타트면 적대, 아니면 중립에서 시작하고
+         MUGBRoseKnightRelationComponent가 고블린 정착민 유무로 하루 한 번 관계를 조정한다. -->
+    <permanentEnemy>false</permanentEnemy>
+    <canSiege>false</canSiege>
+    <canStageAttacks>true</canStageAttacks>
+    <leaderTitle>grand mistress</leaderTitle>
+    <basicMemberKind>MUGB_RoseKnight_Footman</basicMemberKind>
+    <fixedLeaderKinds>
+      <li>MUGB_RoseKnight_Commander</li>
+    </fixedLeaderKinds>
+    <factionIconPath>World/WorldObjects/Expanding/TownRough</factionIconPath>
+    <settlementTexturePath>World/WorldObjects/DefaultSettlement</settlementTexturePath>
+    <settlementGenerationWeight>0</settlementGenerationWeight>
+    <requiredCountAtGameStart>0</requiredCountAtGameStart>
+    <maxConfigurableAtWorldCreation>0</maxConfigurableAtWorldCreation>
+    <displayInFactionSelection>false</displayInFactionSelection>
+    <classicIdeo>true</classicIdeo>
+    <techLevel>Medieval</techLevel>
+    <caravanTraderKinds Inherit="False" />
+    <visitorTraderKinds Inherit="False" />
+    <baseTraderKinds Inherit="False" />
+    <colorSpectrum Inherit="False">
+      <li>(0.75, 0.15, 0.2)</li>
+      <li>(0.85, 0.3, 0.35)</li>
+    </colorSpectrum>
+    <xenotypeSet Inherit="False">
+      <xenotypeChances>
+        <Baseliner>1</Baseliner>
+      </xenotypeChances>
+    </xenotypeSet>
+    <pawnGroupMakers Inherit="False">
+      <li>
+        <kindDef>Combat</kindDef>
+        <commonality>100</commonality>
+        <options>
+          <MUGB_RoseKnight_Footman>10</MUGB_RoseKnight_Footman>
+          <MUGB_RoseKnight_Knight>3</MUGB_RoseKnight_Knight>
+          <MUGB_RoseKnight_Archer>3</MUGB_RoseKnight_Archer>
+          <MUGB_RoseKnight_Commander>0.5</MUGB_RoseKnight_Commander>
+        </options>
+      </li>
+    </pawnGroupMakers>
+  </FactionDef>
+
+  <PawnKindDef ParentName="MercenaryBase" Name="MUGB_RoseKnightBase" Abstract="True">
+    <race>Human</race>
+    <defaultFactionDef>MUGB_RoseKnights</defaultFactionDef>
+    <fixedGender>Female</fixedGender>
+    <canBeSapper>false</canBeSapper>
+    <gearHealthRange>0.8~1.6</gearHealthRange>
+    <itemQuality>Normal</itemQuality>
+    <minGenerationAge>16</minGenerationAge>
+    <maxGenerationAge>30</maxGenerationAge>
+    <!-- 바닐라 의상 생성 끔(어떤 옷에도 없는 태그). 옷은 RoseKnightApparelUtility가 전부 입힌다:
+         키톤/페플로스 또는 몸싸개, 흉갑·투구, 추우면 파카, MO 있으면 낮은 확률로 빈 자리 채우기. -->
+    <apparelTags Inherit="False">
+      <li>MUGB_RoseKnightNoRandomApparel</li>
+    </apparelTags>
+    <apparelMoney>250~550</apparelMoney>
+    <apparelAllowHeadgearChance>0</apparelAllowHeadgearChance>
+    <techHediffsChance>0</techHediffsChance>
+    <combatEnhancingDrugsChance>0</combatEnhancingDrugsChance>
+    <initialWillRange>3~6</initialWillRange>
+    <initialResistanceRange>16~26</initialResistanceRange>
+    <requiredWorkTags>
+      <li>Violent</li>
+    </requiredWorkTags>
+  </PawnKindDef>
+
+  <PawnKindDef ParentName="MUGB_RoseKnightBase">
+    <defName>MUGB_RoseKnight_Footman</defName>
+    <label>rose footknight</label>
+    <combatPower>60</combatPower>
+    <weaponMoney>150~400</weaponMoney>
+    <weaponTags Inherit="False">
+      <li>MedievalMeleeDecent</li>
+      <li>MedievalMeleeAdvanced</li>
+    </weaponTags>
+    <disallowedTraits>
+      <li>Wimp</li>
+    </disallowedTraits>
+    <skills>
+      <li>
+        <skill>Melee</skill>
+        <range>5~12</range>
+      </li>
+    </skills>
+    <modExtensions>
+      <li Class="MUGB.RoseKnightGearExtension">
+        <cuirassChance>0.4</cuirassChance>
+        <helmetChance>0.6</helmetChance>
+        <visorHelmShare>0.2</visorHelmShare>
+        <dressChance>0.4</dressChance>
+      </li>
+    </modExtensions>
+  </PawnKindDef>
+
+  <PawnKindDef ParentName="MUGB_RoseKnightBase">
+    <defName>MUGB_RoseKnight_Knight</defName>
+    <label>rose knight</label>
+    <combatPower>100</combatPower>
+    <weaponMoney>350~700</weaponMoney>
+    <weaponTags Inherit="False">
+      <li>MedievalMeleeAdvanced</li>
+    </weaponTags>
+    <disallowedTraits>
+      <li>Wimp</li>
+    </disallowedTraits>
+    <skills>
+      <li>
+        <skill>Melee</skill>
+        <range>9~15</range>
+      </li>
+    </skills>
+    <modExtensions>
+      <li Class="MUGB.RoseKnightGearExtension">
+        <cuirassChance>0.9</cuirassChance>
+        <helmetChance>0.9</helmetChance>
+        <visorHelmShare>0.8</visorHelmShare>
+        <dressChance>0.4</dressChance>
+      </li>
+    </modExtensions>
+  </PawnKindDef>
+
+  <PawnKindDef ParentName="MUGB_RoseKnightBase">
+    <defName>MUGB_RoseKnight_Archer</defName>
+    <label>rose archer</label>
+    <combatPower>55</combatPower>
+    <weaponMoney>150~400</weaponMoney>
+    <weaponTags Inherit="False">
+      <li>NeolithicRangedDecent</li>
+      <li>NeolithicRangedHeavy</li>
+    </weaponTags>
+    <disallowedTraits>
+      <li>Brawler</li>
+    </disallowedTraits>
+    <skills>
+      <li>
+        <skill>Shooting</skill>
+        <range>6~13</range>
+      </li>
+    </skills>
+    <modExtensions>
+      <li Class="MUGB.RoseKnightGearExtension">
+        <cuirassChance>0</cuirassChance>
+        <helmetChance>0.3</helmetChance>
+        <visorHelmShare>0</visorHelmShare>
+        <dressChance>0.4</dressChance>
+      </li>
+    </modExtensions>
+  </PawnKindDef>
+
+  <PawnKindDef ParentName="MUGB_RoseKnightBase">
+    <defName>MUGB_RoseKnight_Commander</defName>
+    <label>rose knight commander</label>
+    <combatPower>120</combatPower>
+    <factionLeader>true</factionLeader>
+    <weaponMoney>500~900</weaponMoney>
+    <weaponTags Inherit="False">
+      <li>MedievalMeleeAdvanced</li>
+    </weaponTags>
+    <disallowedTraits>
+      <li>Wimp</li>
+    </disallowedTraits>
+    <skills>
+      <li>
+        <skill>Melee</skill>
+        <range>11~17</range>
+      </li>
+    </skills>
+    <modExtensions>
+      <li Class="MUGB.RoseKnightGearExtension">
+        <cuirassChance>1</cuirassChance>
+        <helmetChance>1</helmetChance>
+        <visorHelmShare>1</visorHelmShare>
+        <dressChance>0</dressChance>
+      </li>
+    </modExtensions>
+  </PawnKindDef>
+
+</Defs>

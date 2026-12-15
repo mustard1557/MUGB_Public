@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LanguageData>
+  <MUGB_FleshCravingAlertLabel>Flesh craving ({0})</MUGB_FleshCravingAlertLabel>
+  <MUGB_FleshCravingAlertDesc>Goblin cells are too unstable to produce the substances they need to stay alive. They must replenish them by eating humanlike flesh, and if they go without for too long their bodies weaken and their minds dull.\n\nGoblins about to weaken:\n{0}\n\nFeed them humanlike meat, or meals made with goblin meat or organs. Goblin meat and organs last longer.</MUGB_FleshCravingAlertDesc>
+  <MUGB_SettingsFleshCravingHeader>Flesh craving</MUGB_SettingsFleshCravingHeader>
+  <MUGB_SettingsFleshCravingDecayLabel>Craving decay speed: {0}%</MUGB_SettingsFleshCravingDecayLabel>
+  <MUGB_SettingsFleshCravingDecayDesc>At 100%, the gauge empties in 10 days for goblins and 8 days for hobgoblins. Lower values make it drain more slowly.</MUGB_SettingsFleshCravingDecayDesc>
+</LanguageData>

@@ -441,6 +441,8 @@
     <classicIdeo>true</classicIdeo>
     <techLevel>Medieval</techLevel>
     <canSiege>true</canSiege>
+    <!-- KO intent: 바닐라 야만 부족(TribeSavageBase)처럼 영구 적대. 방문 무리가 없으므로 이 값이 없으면 시작 시 경고가 뜬다. -->
+    <permanentEnemy>true</permanentEnemy>
     <requiredMemes>
       <li MayRequire="Ludeon.RimWorld.Ideology">MUGB_ChildrenOfBlinia</li>
       <li MayRequire="Ludeon.RimWorld.Ideology">MUGB_GoblinSupremacy</li>

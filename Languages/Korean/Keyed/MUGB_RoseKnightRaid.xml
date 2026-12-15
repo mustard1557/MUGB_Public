@@ -1,4 +1,4 @@
-<?xml version="1.0" encoding="utf-8" ?>
+﻿<?xml version="1.0" encoding="utf-8" ?>
 <LanguageData>
   <MUGB_RoseKnightRaidLetterLabel>{0}의 장미기사단: 무단 출정</MUGB_RoseKnightRaidLetterLabel>
   <MUGB_RoseKnightRaidLetterText>{0}의 여성 기사들, 스스로를 '장미기사단'이라 부르는 무리가 깃발을 높이 들고 이곳으로 진군해 옵니다.\n\n이들은 모두 고블린에게 가족을 잃었습니다. 남편과 아버지, 오빠와 남동생, 그리고 친구를. 복수심과 혐오로 뭉친 그녀들은 자신들이 왕국의 남자 기사들보다 더 잘 싸울 수 있다고 굳게 믿고 있으며, 그것을 증명하겠다며 지휘관의 만류를 뿌리치고 멋대로 출병했습니다.\n\n정식 기사단만큼 손발이 맞지는 않지만, 기세만큼은 대단합니다.</MUGB_RoseKnightRaidLetterText>
@@ -9,4 +9,12 @@
   <MUGB_SettingsRoseKnightRaidWeightLabel>여성 습격 발생 가중치: {0}% (가중치 {1})</MUGB_SettingsRoseKnightRaidWeightLabel>
   <MUGB_SettingsRoseKnightRaidWeightDesc>큰 위협 사건 중에서 여성 습격이 뽑히는 정도입니다. 100%(가중치 2)면 큰 위협 중 약 8~10%, 바닐라 적 습격은 가중치 7.4입니다. 0%면 나오지 않습니다.</MUGB_SettingsRoseKnightRaidWeightDesc>
   <MUGB_SettingsRoseKnightRaidPointsDesc>여성 전투원만으로 이루어진 습격(미디블 세력은 장미기사단, 고블린 사냥꾼단은 복수의 처녀들)의 규모입니다. 정식 부대가 아니라 일반 습격보다 약하게 둡니다(기본 80%).</MUGB_SettingsRoseKnightRaidPointsDesc>
+  <MUGB_SettingsRoseKnightNoFleeLabel>장미기사단 끝까지 싸우는 인원: {0}명 이하</MUGB_SettingsRoseKnightNoFleeLabel>
+  <MUGB_SettingsRoseKnightNoFleeDesc>처음 도착 인원이 이 수 이하인 장미기사단·복수의 처녀들 습격은 동료를 잃어도 도주하지 않습니다. 더 큰 습격은 바닐라대로 도주합니다. 오래 지나면 포기하고 떠나거나, 피해를 충분히 주면 물러나는 것은 그대로입니다. 0이면 바닐라.</MUGB_SettingsRoseKnightNoFleeDesc>
+  <MUGB_RoseKnightOrderRaidLetterLabel>장미기사단의 습격</MUGB_RoseKnightOrderRaidLetterLabel>
+  <MUGB_RoseKnightOrderRaidLetterText>어느 왕국에도 속하지 않은 여성 기사단, '장미기사단'이 장미 깃발을 앞세우고 이곳으로 진군해 옵니다.\n\n이들은 모두 고블린에게 가족을 잃은 여인들입니다. 왕국들이 고블린 토벌에 미적거리자 스스로 맹세를 세우고 칼을 들었습니다. 영지도 주군도 없이 고블린 무리를 찾아 떠도는 그녀들이 이번에는 이곳을 목표로 정했습니다.\n\n정규군만큼 손발이 맞지는 않지만, 복수심만큼은 누구보다 깊습니다.</MUGB_RoseKnightOrderRaidLetterText>
+  <MUGB_RoseKnightGoodwillDrop>{0}과의 관계 {1} → {2} (정착민 중 역겨운 고블린이 있음)</MUGB_RoseKnightGoodwillDrop>
+  <MUGB_RoseKnightHostileLetterLabel>장미기사단 적대</MUGB_RoseKnightHostileLetterLabel>
+  <MUGB_RoseKnightHostileLetterText>{0}이 이 정착지에 고블린이 산다는 소문을 들었습니다.\n\n고블린에게 가족을 잃은 여인들에게 고블린과 섞여 사는 자들은 고블린과 다를 바 없습니다. 장미 깃발이 이제 이곳을 향할 것입니다.\n\n정착민 중에 고블린이 없으면 적의는 며칠에 걸쳐 서서히 누그러집니다.</MUGB_RoseKnightHostileLetterText>
+  <MUGB_RoseKnightCalmedMessage>정착지에 고블린이 없다는 소식에 {0}의 적의가 누그러졌습니다. 이제 중립입니다.</MUGB_RoseKnightCalmedMessage>
 </LanguageData>

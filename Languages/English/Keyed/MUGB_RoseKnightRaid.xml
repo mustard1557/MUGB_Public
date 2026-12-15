@@ -1,4 +1,4 @@
-<?xml version="1.0" encoding="utf-8" ?>
+﻿<?xml version="1.0" encoding="utf-8" ?>
 <LanguageData>
   <MUGB_RoseKnightRaidLetterLabel>Rose Knights of {0}: unsanctioned sortie</MUGB_RoseKnightRaidLetterLabel>
   <MUGB_RoseKnightRaidLetterText>Women knights of {0}, calling themselves the "Rose Knights", are marching on this place with banners held high.\n\nEvery one of them has lost family to goblins: husbands and fathers, brothers and friends. Bound by hatred and vengeance, they are convinced they can fight better than the kingdom's male knights, and to prove it they set out on their own, ignoring their commander's orders.\n\nThey are not as disciplined as a proper order, but their spirit is formidable.</MUGB_RoseKnightRaidLetterText>
@@ -9,4 +9,12 @@
   <MUGB_SettingsRoseKnightRaidWeightLabel>All-female raid weight: {0}% (weight {1})</MUGB_SettingsRoseKnightRaidWeightLabel>
   <MUGB_SettingsRoseKnightRaidWeightDesc>How often the all-female raid is picked among big threats. 100% (weight 2) is about 8-10% of big threats; the vanilla enemy raid has weight 7.4. 0% disables it.</MUGB_SettingsRoseKnightRaidWeightDesc>
   <MUGB_SettingsRoseKnightRaidPointsDesc>Size of the all-female raids (Rose Knights for medieval factions, Vengeful Maidens for the goblin hunters). They are not proper armies, so they are weaker than a normal raid by default (80%).</MUGB_SettingsRoseKnightRaidPointsDesc>
+  <MUGB_SettingsRoseKnightNoFleeLabel>Rose knights fight to the end at or below: {0} pawns</MUGB_SettingsRoseKnightNoFleeLabel>
+  <MUGB_SettingsRoseKnightNoFleeDesc>Small rose knight / vengeful maiden raids (at most this many pawns when they arrive) do not flee from losses. Larger raids flee as in vanilla. Giving up after a long time or leaving after enough damage still apply. 0 = vanilla.</MUGB_SettingsRoseKnightNoFleeDesc>
+  <MUGB_RoseKnightOrderRaidLetterLabel>Rose Knights attack</MUGB_RoseKnightOrderRaidLetterLabel>
+  <MUGB_RoseKnightOrderRaidLetterText>An order of women knights who answer to no kingdom, the Rose Knights, are marching on this place under their rose banners.\n\nEvery one of them lost family to goblins. When the kingdoms dragged their feet, they swore an oath and took up the sword themselves. Landless and lordless, they wander in search of goblin warbands, and this time they have chosen you.\n\nThey are not as drilled as a standing army, but no one burns for vengeance more deeply.</MUGB_RoseKnightOrderRaidLetterText>
+  <MUGB_RoseKnightGoodwillDrop>Relations with {0}: {1} → {2} (a disgusting goblin lives among your colonists)</MUGB_RoseKnightGoodwillDrop>
+  <MUGB_RoseKnightHostileLetterLabel>Rose Knights hostile</MUGB_RoseKnightHostileLetterLabel>
+  <MUGB_RoseKnightHostileLetterText>{0} have heard rumors that goblins live in this colony.\n\nTo women who lost their families to goblins, anyone who lives alongside goblins is no better than one. The rose banners will now turn toward you.\n\nIf no goblins remain among your colonists, their hostility will fade over several days.</MUGB_RoseKnightHostileLetterText>
+  <MUGB_RoseKnightCalmedMessage>Hearing that no goblins remain in your colony, {0} have calmed down. They are now neutral.</MUGB_RoseKnightCalmedMessage>
 </LanguageData>

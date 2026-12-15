@@ -332,6 +332,15 @@ namespace MUGB
                 Settings.Write();
             }
 
+            int oldRoseKnightNoFlee = Settings.roseKnightNoFleeMaxPawns;
+            listing.Label("MUGB_SettingsRoseKnightNoFleeLabel".Translate(Settings.roseKnightNoFleeMaxPawns));
+            Settings.roseKnightNoFleeMaxPawns = Mathf.RoundToInt(listing.Slider(Settings.roseKnightNoFleeMaxPawns, 0f, 10f));
+            SettingsDesc(listing, "MUGB_SettingsRoseKnightNoFleeDesc".Translate());
+            if (oldRoseKnightNoFlee != Settings.roseKnightNoFleeMaxPawns)
+            {
+                Settings.Write();
+            }
+
             int oldRoseKnightRaidWeightPercent = Settings.roseKnightRaidWeightPercent;
             listing.Label("MUGB_SettingsRoseKnightRaidWeightLabel".Translate(
                 Settings.roseKnightRaidWeightPercent,
@@ -547,6 +556,17 @@ namespace MUGB
 
         private static void DrawSettingsMisc(Listing_Standard listing)
         {
+            SettingsSectionHeader(listing, "MUGB_SettingsFleshCravingHeader");
+            int oldFleshCravingDecayPercent = Settings.fleshCravingDecayPercent;
+            listing.Label("MUGB_SettingsFleshCravingDecayLabel".Translate(Settings.fleshCravingDecayPercent));
+            Settings.fleshCravingDecayPercent = Mathf.RoundToInt(
+                listing.Slider(Settings.fleshCravingDecayPercent, 50f, 200f) / 5f) * 5;
+            SettingsDesc(listing, "MUGB_SettingsFleshCravingDecayDesc".Translate());
+            if (oldFleshCravingDecayPercent != Settings.fleshCravingDecayPercent)
+            {
+                Settings.Write();
+            }
+
             SettingsSectionHeader(listing, "MUGB_SlaveMarriageSettingsHeader");
             bool oldRequireSlaveMarriagePheromonePreference = Settings.requireSlaveMarriagePheromonePreference;
             listing.CheckboxLabeled(
@@ -3331,8 +3351,12 @@ namespace MUGB
         public int passingGroupFrequencyPercent = 110;
         // 장미기사단의 무단 출정(여성 전투원 습격)의 병력 = 습격 점수 × 이 값(%).
         public int roseKnightRaidPointsPercent = 80;
+        // 한국어 참고: 처음 인원이 이 수 이하인 장미기사단 습격은 피해로 도주하지 않는다. 0이면 바닐라.
+        public int roseKnightNoFleeMaxPawns = 4;
         // 장미기사단 사건의 발생 가중치(baseChance 2.0 기준 %). 0이면 안 나온다.
         public int roseKnightRaidWeightPercent = 100;
+        // 인육 갈망 감소 속도(%). 100 = 고블린 10일 / 홉 8일에 다 닳음.
+        public int fleshCravingDecayPercent = 100;
         public int beggarTravelerSharePercent = MUGB.Patches.MUGBPassingGroupShares.DefaultBeggarPercent;
         public int hostileTravelerSharePercent = MUGB.Patches.MUGBPassingGroupShares.DefaultHostilePercent;
         public int hostileCaravanSharePercent = MUGB.Patches.MUGBPassingGroupShares.DefaultCaravanPercent;
@@ -3464,8 +3488,12 @@ namespace MUGB
             passingGroupFrequencyPercent = Mathf.Clamp(passingGroupFrequencyPercent, 0, 200);
             Scribe_Values.Look(ref roseKnightRaidPointsPercent, "roseKnightRaidPointsPercent", 80);
             roseKnightRaidPointsPercent = Mathf.Clamp(roseKnightRaidPointsPercent, 10, 200);
+            Scribe_Values.Look(ref roseKnightNoFleeMaxPawns, "roseKnightNoFleeMaxPawns", 4);
+            roseKnightNoFleeMaxPawns = Mathf.Clamp(roseKnightNoFleeMaxPawns, 0, 10);
             Scribe_Values.Look(ref roseKnightRaidWeightPercent, "roseKnightRaidWeightPercent", 100);
             roseKnightRaidWeightPercent = Mathf.Clamp(roseKnightRaidWeightPercent, 0, 300);
+            Scribe_Values.Look(ref fleshCravingDecayPercent, "fleshCravingDecayPercent", 100);
+            fleshCravingDecayPercent = Mathf.Clamp(fleshCravingDecayPercent, 50, 200);
             // 키 이름에 V3: 기본 비율이 바뀔 때마다(35/35 -> 30/30/10 -> 30/25/10/10) 옛 키로 저장된 값이
             // 새 기본값을 덮지 않게 새 키를 쓴다. 옛 키는 읽지 않으므로 그대로 무시된다.
             Scribe_Values.Look(ref beggarTravelerSharePercent, "travelerShareBeggarPercentV3", MUGB.Patches.MUGBPassingGroupShares.DefaultBeggarPercent);

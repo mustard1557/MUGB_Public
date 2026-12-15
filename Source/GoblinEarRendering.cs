@@ -264,7 +264,9 @@ namespace MUGB
             "MUGB_Apparel_WarHelmetA",
             "MUGB_Apparel_WarHelmetB",
             "MUGB_Apparel_KettleHelmetA",
-            "MUGB_Apparel_CrudeHelmetB"
+            "MUGB_Apparel_CrudeHelmetB",
+            "MUGB_Apparel_RoseKnightVisorHelm",
+            "MUGB_Apparel_RoseKnightCrestedHelm"
         };
 
         [ThreadStatic]

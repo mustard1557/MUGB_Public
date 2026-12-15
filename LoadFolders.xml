@@ -23,6 +23,7 @@
     -->
     <li IfModActive="OTYOTY.SizedApparel">Compatibility/SizedApparel1</li>
     <li IfModActive="OTYOTY.SizedApparel2">Compatibility/SizedApparel2</li>
+    <li IfModActive="AB.HATweaker">Compatibility/ABHeadApparelTweaker</li>
   </v1.6>
   <v1.7>
     <li>/</li>
@@ -32,5 +33,6 @@
     <li IfModActive="DankPyon.Medieval.Overhaul">Compatibility/MedievalOverhaul</li>
     <li IfModActive="OTYOTY.SizedApparel">Compatibility/SizedApparel1</li>
     <!-- Sized Apparel 2 compatibility is enabled after that mod ships a 1.7 assembly. -->
+    <li IfModActive="AB.HATweaker">Compatibility/ABHeadApparelTweaker</li>
   </v1.7>
 </loadFolders>

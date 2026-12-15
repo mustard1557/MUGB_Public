@@ -1,0 +1,320 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<Defs>
+
+  <!--
+    KO intent: 장미기사단 / 복수의 처녀들 장비.
+    - 상인 판매 없음(tradeTags 비움). 얻는 길은 제작과 노획뿐.
+    - 의상 태그는 전용 태그만 둔다. 이 태그를 가진 PawnKind가 없으므로 다른 세력은 입고 나오지 않고,
+      장미기사단 사건 코드(RoseKnightApparelUtility)가 직접 입힌다.
+    - defName과 텍스처 경로는 다른 모드가 MUGB 없이 같은 갑옷을 쓸 때도 그대로 맞춰야 한다(세이브 호환).
+    - Sized Apparel용 가슴 크기별 텍스처(_Female_0~5, _Thin_0~5)는 림잡 애드온에 같은 경로로 들어 있다.
+  -->
+
+  <ThingDef ParentName="ArmorSmithableBase">
+    <defName>MUGB_Apparel_RoseKnightCuirass</defName>
+    <label>rose knight cuirass</label>
+    <description>A fitted steel breastplate with shoulder guards and a pleated war skirt. Lighter than full plate, it protects the torso and shoulders without slowing the wearer much. Favored by the Rose Knights, women's orders sworn to vengeance against goblins.</description>
+    <techLevel>Medieval</techLevel>
+    <possessionCount>1</possessionCount>
+    <recipeMaker>
+      <unfinishedThingDef>UnfinishedMetallicTechArmor</unfinishedThingDef>
+      <researchPrerequisite>PlateArmor</researchPrerequisite>
+      <skillRequirements>
+        <Crafting>5</Crafting>
+      </skillRequirements>
+      <displayPriority>251</displayPriority>
+    </recipeMaker>
+    <graphicData>
+      <texPath>Things/Apparel/RoseKnight/GArmor/GArmor</texPath>
+      <graphicClass>Graphic_Single</graphicClass>
+      <drawSize>1.4</drawSize>
+    </graphicData>
+    <stuffCategories>
+      <li>Metallic</li>
+    </stuffCategories>
+    <costStuffCount>120</costStuffCount>
+    <statBases>
+      <WorkToMake>20000</WorkToMake>
+      <MaxHitPoints>180</MaxHitPoints>
+      <Mass>8</Mass>
+      <StuffEffectMultiplierArmor>0.66</StuffEffectMultiplierArmor>
+      <!-- 안감(누빔) 보온: 금속 소재분 1.5℃ + 기본 4℃ ≈ 5.5℃ -->
+      <Insulation_Cold>4</Insulation_Cold>
+      <StuffEffectMultiplierInsulation_Cold>0.5</StuffEffectMultiplierInsulation_Cold>
+      <StuffEffectMultiplierInsulation_Heat>0</StuffEffectMultiplierInsulation_Heat>
+      <EquipDelay>8</EquipDelay>
+    </statBases>
+    <equippedStatOffsets>
+      <MoveSpeed>-0.3</MoveSpeed>
+    </equippedStatOffsets>
+    <thingCategories>
+      <li>ApparelArmor</li>
+    </thingCategories>
+    <tradeTags Inherit="False" />
+    <apparel>
+      <bodyPartGroups>
+        <li>Torso</li>
+        <li>Neck</li>
+        <li>Shoulders</li>
+      </bodyPartGroups>
+      <wornGraphicPath>Things/Apparel/RoseKnight/GArmor/GArmor</wornGraphicPath>
+      <useWornGraphicMask>true</useWornGraphicMask>
+      <layers>
+        <li>Middle</li>
+        <li>Shell</li>
+      </layers>
+      <tags Inherit="False">
+        <li>MUGB_RoseKnightArmor</li>
+      </tags>
+      <defaultOutfitTags>
+        <li>Soldier</li>
+      </defaultOutfitTags>
+    </apparel>
+  </ThingDef>
+
+  <ThingDef ParentName="ArmorHelmetMakeableBase">
+    <defName>MUGB_Apparel_RoseKnightVisorHelm</defName>
+    <label>plumed visor helm</label>
+    <description>A rounded steel helm with a slit visor, crowned with red and white plumes. It guards the whole head, including the eyes.</description>
+    <techLevel>Medieval</techLevel>
+    <graphicData>
+      <texPath>Things/Apparel/RoseKnight/GHelmetA/GHelmetA</texPath>
+      <graphicClass>Graphic_Single</graphicClass>
+      <drawSize>1.2</drawSize>
+    </graphicData>
+    <stuffCategories>
+      <li>Metallic</li>
+    </stuffCategories>
+    <costStuffCount>40</costStuffCount>
+    <tradeTags Inherit="False" />
+    <statBases>
+      <WorkToMake>4500</WorkToMake>
+      <MaxHitPoints>110</MaxHitPoints>
+      <Mass>2</Mass>
+      <StuffEffectMultiplierArmor>0.55</StuffEffectMultiplierArmor>
+      <StuffEffectMultiplierInsulation_Cold>0.15</StuffEffectMultiplierInsulation_Cold>
+      <StuffEffectMultiplierInsulation_Heat>0</StuffEffectMultiplierInsulation_Heat>
+      <EquipDelay>1.5</EquipDelay>
+    </statBases>
+    <recipeMaker>
+      <researchPrerequisite>Smithing</researchPrerequisite>
+      <recipeUsers Inherit="False">
+        <li>ElectricSmithy</li>
+        <li>FueledSmithy</li>
+      </recipeUsers>
+      <displayPriority>201</displayPriority>
+    </recipeMaker>
+    <apparel>
+      <countsAsClothingForNudity>false</countsAsClothingForNudity>
+      <bodyPartGroups>
+        <li>FullHead</li>
+      </bodyPartGroups>
+      <wornGraphicPath>Things/Apparel/RoseKnight/GHelmetA/GHelmetA</wornGraphicPath>
+      <useWornGraphicMask>true</useWornGraphicMask>
+      <layers>
+        <li>Overhead</li>
+      </layers>
+      <tags Inherit="False">
+        <li>MUGB_RoseKnightHelmet</li>
+      </tags>
+      <defaultOutfitTags>
+        <li>Soldier</li>
+      </defaultOutfitTags>
+    </apparel>
+  </ThingDef>
+
+  <ThingDef ParentName="ArmorHelmetMakeableBase">
+    <defName>MUGB_Apparel_RoseKnightCrestedHelm</defName>
+    <label>plumed crested helm</label>
+    <description>An old-style steel helm with cheek guards and a nose guard, crowned with red and white plumes. Lighter and more open than a visored helm.</description>
+    <techLevel>Medieval</techLevel>
+    <graphicData>
+      <texPath>Things/Apparel/RoseKnight/GHelmetB/GHelmetB</texPath>
+      <graphicClass>Graphic_Single</graphicClass>
+      <drawSize>1.2</drawSize>
+    </graphicData>
+    <stuffCategories>
+      <li>Metallic</li>
+    </stuffCategories>
+    <costStuffCount>35</costStuffCount>
+    <tradeTags Inherit="False" />
+    <statBases>
+      <WorkToMake>3800</WorkToMake>
+      <MaxHitPoints>100</MaxHitPoints>
+      <Mass>1.6</Mass>
+      <StuffEffectMultiplierArmor>0.5</StuffEffectMultiplierArmor>
+      <StuffEffectMultiplierInsulation_Cold>0.12</StuffEffectMultiplierInsulation_Cold>
+      <StuffEffectMultiplierInsulation_Heat>0</StuffEffectMultiplierInsulation_Heat>
+      <EquipDelay>1.3</EquipDelay>
+    </statBases>
+    <recipeMaker>
+      <researchPrerequisite>Smithing</researchPrerequisite>
+      <recipeUsers Inherit="False">
+        <li>ElectricSmithy</li>
+        <li>FueledSmithy</li>
+      </recipeUsers>
+      <displayPriority>202</displayPriority>
+    </recipeMaker>
+    <apparel>
+      <countsAsClothingForNudity>false</countsAsClothingForNudity>
+      <bodyPartGroups>
+        <li>UpperHead</li>
+      </bodyPartGroups>
+      <wornGraphicPath>Things/Apparel/RoseKnight/GHelmetB/GHelmetB</wornGraphicPath>
+      <useWornGraphicMask>true</useWornGraphicMask>
+      <layers>
+        <li>Overhead</li>
+      </layers>
+      <tags Inherit="False">
+        <li>MUGB_RoseKnightHelmet</li>
+      </tags>
+      <defaultOutfitTags>
+        <li>Soldier</li>
+      </defaultOutfitTags>
+    </apparel>
+  </ThingDef>
+
+  <!--
+    KO intent: 그리스풍 여성복 2종. 고블린 몸싸개(MUGB_Apparel_GoblinBodyWrap)의 상위호환.
+    모든 체형 텍스처가 있어 누구나 입을 수 있다. gender Female은 바닐라 규칙상
+    남자 자동 착용 점수 ×0.01·폰 생성 제외로만 작동하고, 직접 지시하면 남자도 입는다.
+    소재(stuff) 없는 옷이라 소재 색이 물들지 않고 그린 흰색 그대로 나온다.
+    제작은 아래 수동 레시피(MUGB_Make_Maiden*)로 아무 천·양털 45개. costList는 시장가 계산용.
+  -->
+  <ThingDef Name="MUGB_MaidenDressBase" ParentName="ApparelBase" Abstract="True">
+    <techLevel>Medieval</techLevel>
+    <graphicData>
+      <graphicClass>Graphic_Single</graphicClass>
+      <drawSize>1.4</drawSize>
+    </graphicData>
+    <thingCategories>
+      <li>Apparel</li>
+    </thingCategories>
+    <tradeTags Inherit="False" />
+    <smeltable>false</smeltable>
+    <costList>
+      <Cloth>45</Cloth>
+    </costList>
+    <statBases>
+      <MaxHitPoints>130</MaxHitPoints>
+      <WorkToMake>1600</WorkToMake>
+      <Mass>0.45</Mass>
+      <EquipDelay>1.5</EquipDelay>
+      <Flammability>1.0</Flammability>
+      <ArmorRating_Sharp>0.04</ArmorRating_Sharp>
+      <ArmorRating_Blunt>0</ArmorRating_Blunt>
+      <ArmorRating_Heat>0.05</ArmorRating_Heat>
+      <Insulation_Cold>6</Insulation_Cold>
+      <Insulation_Heat>8</Insulation_Heat>
+    </statBases>
+    <apparel>
+      <gender>Female</gender>
+      <bodyPartGroups>
+        <li>Torso</li>
+        <li>Shoulders</li>
+        <li>Legs</li>
+      </bodyPartGroups>
+      <layers>
+        <li>OnSkin</li>
+      </layers>
+      <tags Inherit="False">
+        <li>MUGB_MaidenDress</li>
+      </tags>
+      <defaultOutfitTags>
+        <li>Worker</li>
+      </defaultOutfitTags>
+    </apparel>
+  </ThingDef>
+
+  <ThingDef ParentName="MUGB_MaidenDressBase">
+    <defName>MUGB_Apparel_MaidenChiton</defName>
+    <label>one-shoulder chiton</label>
+    <description>A draped dress pinned at one shoulder with a gold clasp and bordered in gold thread. Sturdier and warmer than a rag wrap.</description>
+    <graphicData>
+      <texPath>Things/Apparel/RoseKnight/SSAGreek/SSAGreek</texPath>
+    </graphicData>
+    <apparel>
+      <wornGraphicPath>Things/Apparel/RoseKnight/SSAGreek/SSAGreek</wornGraphicPath>
+    </apparel>
+  </ThingDef>
+
+  <ThingDef ParentName="MUGB_MaidenDressBase">
+    <defName>MUGB_Apparel_MaidenPeplos</defName>
+    <label>peplos</label>
+    <description>A draped dress pinned at both shoulders with gold clasps and wrapped at the waist. Sturdier and warmer than a rag wrap.</description>
+    <graphicData>
+      <texPath>Things/Apparel/RoseKnight/SSAGreekB/SSAGreekB</texPath>
+    </graphicData>
+    <apparel>
+      <wornGraphicPath>Things/Apparel/RoseKnight/SSAGreekB/SSAGreekB</wornGraphicPath>
+    </apparel>
+  </ThingDef>
+
+  <!-- 천·양털(Textiles 중 가죽 제외 = Fabric + Wools, 모드 천·양털 포함) 45개로 만드는 수동 레시피. -->
+  <RecipeDef Name="MUGB_MakeMaidenDressBase" Abstract="True">
+    <workSpeedStat>GeneralLaborSpeed</workSpeedStat>
+    <workSkill>Crafting</workSkill>
+    <effectWorking>Tailor</effectWorking>
+    <soundWorking>Recipe_Tailor</soundWorking>
+    <unfinishedThingDef>UnfinishedApparel</unfinishedThingDef>
+    <researchPrerequisite>ComplexClothing</researchPrerequisite>
+    <recipeUsers>
+      <li>ElectricTailoringBench</li>
+      <li>HandTailoringBench</li>
+    </recipeUsers>
+    <ingredients>
+      <li>
+        <filter>
+          <categories>
+            <li>Textiles</li>
+          </categories>
+        </filter>
+        <count>45</count>
+      </li>
+    </ingredients>
+    <fixedIngredientFilter>
+      <categories>
+        <li>Textiles</li>
+      </categories>
+      <disallowedCategories>
+        <li>Leathers</li>
+      </disallowedCategories>
+    </fixedIngredientFilter>
+    <!-- 결과물이 같으니 비싼 천은 기본 해제. 제작대 설정에서 다시 켤 수 있다. -->
+    <defaultIngredientFilter>
+      <categories>
+        <li>Textiles</li>
+      </categories>
+      <disallowedCategories>
+        <li>Leathers</li>
+      </disallowedCategories>
+      <disallowedThingDefs>
+        <li>Synthread</li>
+        <li>DevilstrandCloth</li>
+        <li>Hyperweave</li>
+      </disallowedThingDefs>
+    </defaultIngredientFilter>
+    <displayPriority>321</displayPriority>
+  </RecipeDef>
+
+  <RecipeDef ParentName="MUGB_MakeMaidenDressBase">
+    <defName>MUGB_Make_MaidenChiton</defName>
+    <label>make one-shoulder chiton</label>
+    <description>Make a one-shoulder chiton from cloth or wool.</description>
+    <jobString>Making one-shoulder chiton.</jobString>
+    <products>
+      <MUGB_Apparel_MaidenChiton>1</MUGB_Apparel_MaidenChiton>
+    </products>
+  </RecipeDef>
+
+  <RecipeDef ParentName="MUGB_MakeMaidenDressBase">
+    <defName>MUGB_Make_MaidenPeplos</defName>
+    <label>make peplos</label>
+    <description>Make a peplos from cloth or wool.</description>
+    <jobString>Making peplos.</jobString>
+    <products>
+      <MUGB_Apparel_MaidenPeplos>1</MUGB_Apparel_MaidenPeplos>
+    </products>
+  </RecipeDef>
+
+</Defs>

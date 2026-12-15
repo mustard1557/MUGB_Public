@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  AB's Head Apparel Tweaker가 켜져 있을 때만 로드됩니다(LoadFolders).
+  AB는 처음 보는 투구의 "머리카락 숨김" 기본값을 renderSkipFlags로 정하고,
+  값이 없으면 머리를 덮는 투구라 숨김이 됩니다. None을 넣어 기본값을 "머리카락 보임"으로 바꿉니다.
+  AB 설정에 이미 저장된 사용자는 AB 설정창 값이 우선합니다.
+-->
+<Patch>
+  <Operation Class="PatchOperationAdd">
+    <xpath>Defs/ThingDef[defName="MUGB_Apparel_RoseKnightVisorHelm" or defName="MUGB_Apparel_RoseKnightCrestedHelm"]/apparel</xpath>
+    <value>
+      <renderSkipFlags>
+        <li>None</li>
+      </renderSkipFlags>
+    </value>
+  </Operation>
+</Patch>

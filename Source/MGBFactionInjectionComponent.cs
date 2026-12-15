@@ -265,6 +265,7 @@ namespace MUGB
             }
 
             RepairExistingGoblinFactions();
+            EnsureHiddenRaidFactions();
 
             foreach (FactionDef factionDef in GoblinFactionDefs())
             {
@@ -292,6 +293,41 @@ namespace MUGB
 
                 // 정착지는 EnsureInjectedGoblinFactionsHaveSettlements가 바로 이어서 채운다.
                 Log.Message("[MUGB] Added goblin faction " + factionDef.defName + " to this world.");
+            }
+        }
+
+        // 한국어 의도: 숨겨진 습격 전용 세력(고블린 사냥꾼단·독립 장미기사단)을 월드에 하나씩 만든다.
+        // 둘 다 requiredCountAtGameStart 0이라 월드 생성이 만들지 않고, 위 고블린 세력 주입도 숨김 세력은
+        // 건너뛴다. 그래서 예전에는 사냥꾼단이 월드에 아예 없어 "복수의 처녀들"과 사냥꾼단 습격이 나오지 않았다.
+        // 새 게임·기존 세이브 모두 로드 때 없으면 만든다. 관계는 NewGeneratedFaction이 모든 세력과 맺는다.
+        private static void EnsureHiddenRaidFactions()
+        {
+            FactionManager manager = Find.FactionManager;
+            if (Find.World == null || manager == null)
+            {
+                return;
+            }
+
+            FactionDef[] defs = { MUGBDefOf.MUGB_GoblinHunters, MUGBDefOf.MUGB_RoseKnights };
+            for (int i = 0; i < defs.Length; i++)
+            {
+                FactionDef def = defs[i];
+                if (def == null || manager.FirstFactionOfDef(def) != null)
+                {
+                    continue;
+                }
+
+                try
+                {
+                    Faction faction = FactionGenerator.NewGeneratedFaction(
+                        new FactionGeneratorParms(def, default(IdeoGenerationParms), hidden: true));
+                    manager.Add(faction);
+                    Log.Message("[MUGB] Added hidden raid faction " + def.defName + " to this world.");
+                }
+                catch (Exception ex)
+                {
+                    Log.Warning("[MUGB] Failed to add hidden raid faction " + def.defName + ": " + ex.Message);
+                }
             }
         }
 

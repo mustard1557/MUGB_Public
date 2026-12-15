@@ -63,7 +63,7 @@
     <label>beggar scavenger</label>
     <combatPower>28</combatPower>
     <isFighter>true</isFighter>
-    <weaponMoney>40~120</weaponMoney>
+    <weaponMoney>60~120</weaponMoney>
     <weaponTags>
       <li>MUGB_BeggarMelee</li>
     </weaponTags>
