@@ -5,10 +5,30 @@ using Verse;
 
 namespace MUGB
 {
+    // ko-KR 의도: 강한 페로몬 1명·실내 같은 방 기준 사망까지 일수. 설정창 슬라이더로 조절합니다.
+    // 모드 설정 파일에만 저장되고 세이브에는 들어가지 않으므로, 값을 바꿔도 이미 쌓인 노출 수치는
+    // 그대로 두고 이후 누적 속도만 달라집니다.
+    public static class ToxicPheromoneDeathDaysUtility
+    {
+        public const float Default = 30f;
+        public const float Min = 10f;
+        public const float Max = 150f;
+
+        public static float Normalize(float days)
+        {
+            if (float.IsNaN(days) || float.IsInfinity(days))
+            {
+                return Default;
+            }
+
+            return Mathf.Clamp(Mathf.Round(days), Min, Max);
+        }
+    }
+
     public class MUGBToxicPheromoneMapComponent : MapComponent
     {
         private const int CheckIntervalTicks = 2500;
-        private const float StrongIndoorDeathDays = 23f;
+        private static float StrongIndoorDeathDays => ToxicPheromoneDeathDaysUtility.Normalize(MUGBMod.Settings?.toxicPheromoneDeathDays ?? ToxicPheromoneDeathDaysUtility.Default);
         private const float WeakStrengthMultiplier = 0.5f;
         private const float OutdoorMultiplier = 0.50f;
         private const float MaxStackedEmitterStrength = 2f;

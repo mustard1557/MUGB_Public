@@ -593,6 +593,20 @@ namespace MUGB
             }
 
             SettingsSectionHeader(listing, "MUGB_SettingsCheatHeader");
+            float oldToxicPheromoneDeathDays = Settings.toxicPheromoneDeathDays;
+            listing.Label("MUGB_SettingsToxicPheromoneDeathDaysLabel".Translate(
+                Mathf.RoundToInt(Settings.toxicPheromoneDeathDays)));
+            Settings.toxicPheromoneDeathDays = ToxicPheromoneDeathDaysUtility.Normalize(
+                listing.Slider(Settings.toxicPheromoneDeathDays,
+                    ToxicPheromoneDeathDaysUtility.Min,
+                    ToxicPheromoneDeathDaysUtility.Max));
+            SettingsDesc(listing, "MUGB_SettingsToxicPheromoneDeathDaysDesc".Translate());
+            if (!Mathf.Approximately(oldToxicPheromoneDeathDays, Settings.toxicPheromoneDeathDays))
+            {
+                Settings.Write();
+            }
+
+            listing.Gap(6f);
             bool oldDisableToxicPheromonesCheat = Settings.disableToxicPheromonesCheat;
             listing.CheckboxLabeled(
                 "MUGB_DisableToxicPheromonesCheatLabel".Translate(),
@@ -3386,6 +3400,7 @@ namespace MUGB
         // 도축대로 갑니다(설계지침 7.2의 안전장치).
         public bool newPrisonersAsMeatLivestock;
         public bool disableToxicPheromonesCheat;
+        public float toxicPheromoneDeathDays = ToxicPheromoneDeathDaysUtility.Default;
         public bool allowFacialAnimationForGoblins;
         public int goblinSquadSoftCap = 6;
         public int goblinSquadHardCap = 9;
@@ -3527,6 +3542,8 @@ namespace MUGB
             Scribe_Values.Look(ref newPrisonersAsMeatLivestock, "newPrisonersAsMeatLivestock", false);
             Scribe_Values.Look(ref showHumanLivestockTab, "showHumanLivestockTab", true);
             Scribe_Values.Look(ref disableToxicPheromonesCheat, "disableToxicPheromonesCheat", false);
+            Scribe_Values.Look(ref toxicPheromoneDeathDays, "toxicPheromoneDeathDays", ToxicPheromoneDeathDaysUtility.Default);
+            toxicPheromoneDeathDays = ToxicPheromoneDeathDaysUtility.Normalize(toxicPheromoneDeathDays);
             Scribe_Values.Look(ref allowFacialAnimationForGoblins, "allowFacialAnimationForGoblins", false);
             Scribe_Values.Look(ref goblinSquadSoftCap, "goblinSquadSoftCap", 6);
             Scribe_Values.Look(ref goblinSquadHardCap, "goblinSquadHardCap", 9);

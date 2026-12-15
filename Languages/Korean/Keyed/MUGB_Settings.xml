@@ -149,6 +149,8 @@
   <MUGB_TuningTokenEast>동쪽</MUGB_TuningTokenEast>
   <MUGB_TuningTokenWest>서쪽</MUGB_TuningTokenWest>
   <MUGB_SettingsCheatHeader>CHEAT MOD</MUGB_SettingsCheatHeader>
+  <MUGB_SettingsToxicPheromoneDeathDaysLabel>유독성 페르몬 사망 기간: {0}일</MUGB_SettingsToxicPheromoneDeathDaysLabel>
+  <MUGB_SettingsToxicPheromoneDeathDaysDesc>비고블린이 강한 유독성 페르몬 고블린 1명과 실내 같은 방에 계속 있을 때 사망까지 걸리는 일수입니다. 고블린이 여럿이면 최대 절반으로 줄고, 야외이거나 약한 페르몬이면 2배로 늘며, 붕괴 후 하루가 더 걸립니다. 바꾼 뒤부터 적용되고 이미 쌓인 노출 수치는 유지됩니다. 기본 30일. 고블린 페르몬을 약하게 하면 노예가 계속 쌓이는 노예 인플레이션으로 게임의 재미가 줄어들 수 있습니다.</MUGB_SettingsToxicPheromoneDeathDaysDesc>
   <MUGB_DisableToxicPheromonesCheatLabel>고블린 유독성 페르몬 비활성화</MUGB_DisableToxicPheromonesCheatLabel>
   <MUGB_DisableToxicPheromonesCheatDesc>고블린의 유독성 페르몬 기능을 끕니다. 비고블린이 고블린 유독성 페르몬의 영향을 받지 않으며, 틱 성능이 아주 조금 향상됩니다. 의도된 플레이는 유물 지팡이로 페르몬을 제거하는 것입니다.</MUGB_DisableToxicPheromonesCheatDesc>
   <MUGB_SettingsReproductionHeader>번식</MUGB_SettingsReproductionHeader>
