@@ -14,6 +14,9 @@
   <MUGB_MakeSmartyoil.jobString>똑똑생각기름 만드는 중.</MUGB_MakeSmartyoil.jobString>
   <MUGB_ButcherCorpseGoblinCookstation.label>고블린식 도축</MUGB_ButcherCorpseGoblinCookstation.label>
   <MUGB_ButcherCorpseGoblinCookstation.description>고블린식으로 시체를 도축합니다. 일반 도축 산물에 더해 인간형 시체라면 내장도 얻습니다.</MUGB_ButcherCorpseGoblinCookstation.description>
+  <MUGB_CrudeGoblinButchery.label>고블린식 막도축</MUGB_CrudeGoblinButchery.label>
+  <MUGB_CrudeGoblinButchery.description>인간형 시체를 고블린 방식대로 마구 해체합니다. 일반 도축보다 두 배 오래 걸리지만, 평소 산출물에 내장 1개를 더 얻습니다.</MUGB_CrudeGoblinButchery.description>
+  <MUGB_CrudeGoblinButchery.jobString>고블린식으로 막도축하는 중.</MUGB_CrudeGoblinButchery.jobString>
   <MUGB_SavorHumanDisassembly.label>인간해체음미</MUGB_SavorHumanDisassembly.label>
   <MUGB_SavorHumanDisassembly.description>고블린 조리를 위해 인간형 시체를 세심하게 분해합니다. 더 오래 걸리지만 더 많은 살점을 얻고, 머리가 남아 있다면 항상 두개골도 챙깁니다.</MUGB_SavorHumanDisassembly.description>
   <MUGB_SavorHumanDisassembly.jobString>인간형 해체를 음미하는 중.</MUGB_SavorHumanDisassembly.jobString>

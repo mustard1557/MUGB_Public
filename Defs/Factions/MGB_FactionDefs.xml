@@ -315,7 +315,7 @@
           <MUGB_GoblinKind_MedievalHighSoldier>8</MUGB_GoblinKind_MedievalHighSoldier>
           <MUGB_GoblinKind_MedievalSpear>14</MUGB_GoblinKind_MedievalSpear>
           <MUGB_GoblinKind_MedievalRanged>12</MUGB_GoblinKind_MedievalRanged>
-          <MUGB_GoblinKind_MedievalGunner>6</MUGB_GoblinKind_MedievalGunner>
+          <MUGB_GoblinKind_MedievalGunner>8</MUGB_GoblinKind_MedievalGunner>
           <MUGB_GoblinKind_Captor>2</MUGB_GoblinKind_Captor>
           <MUGB_GoblinKind_SquadLeaderEarlyMelee>1</MUGB_GoblinKind_SquadLeaderEarlyMelee>
           <MUGB_GoblinKind_SquadLeaderLateMelee>1</MUGB_GoblinKind_SquadLeaderLateMelee>
@@ -330,7 +330,7 @@
           <MUGB_GoblinKind_MedievalSpear>8</MUGB_GoblinKind_MedievalSpear>
           <MUGB_GoblinKind_MedievalRanged>18</MUGB_GoblinKind_MedievalRanged>
           <MUGB_GoblinKind_EliteMarksman>3</MUGB_GoblinKind_EliteMarksman>
-          <MUGB_GoblinKind_MedievalGunner>10</MUGB_GoblinKind_MedievalGunner>
+          <MUGB_GoblinKind_MedievalGunner>13</MUGB_GoblinKind_MedievalGunner>
           <MUGB_GoblinKind_SquadLeaderLateRangedBolt>1</MUGB_GoblinKind_SquadLeaderLateRangedBolt>
           <MUGB_GoblinKind_SquadLeaderLateGunpowder>1</MUGB_GoblinKind_SquadLeaderLateGunpowder>
         </options>

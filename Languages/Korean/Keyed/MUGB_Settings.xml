@@ -12,8 +12,8 @@
   <MUGB_SettingsSectionGrowth>성장</MUGB_SettingsSectionGrowth>
   <MUGB_SettingsSectionBirthLimits>출산 한계</MUGB_SettingsSectionBirthLimits>
   <MUGB_SettingsOpenVisualTuning>외형 조정 열기</MUGB_SettingsOpenVisualTuning>
-  <MUGB_SettingsEnableDraftedWeaponPoseOffsetsLabel>소집 시 고블린 무기 자세 보정 사용</MUGB_SettingsEnableDraftedWeaponPoseOffsetsLabel>
-  <MUGB_SettingsEnableDraftedWeaponPoseOffsetsDesc>끄면 소집 후 대기 중인 폰이 바닐라 무기 위치를 사용합니다. 공격 자세와 창 찌르기, 투척, 돌진은 유지됩니다.</MUGB_SettingsEnableDraftedWeaponPoseOffsetsDesc>
+  <MUGB_SettingsEnableDraftedWeaponPoseOffsetsLabel>고블린 무기 자세 보정 사용</MUGB_SettingsEnableDraftedWeaponPoseOffsetsLabel>
+  <MUGB_SettingsEnableDraftedWeaponPoseOffsetsDesc>끄면 MUGB가 고블린 무기의 위치·각도를 전혀 건드리지 않습니다(소집 대기, 조준, 공격, 창 찌르기 모두). 바닐라나 Yayo·Squishy 같은 애니메이션 모드가 그대로 그립니다. 창 투척과 돌진만 대상 방향을 유지합니다. 애니메이션 모드와 함께 쓸 때 고블린 무기가 어색하면 끄세요.</MUGB_SettingsEnableDraftedWeaponPoseOffsetsDesc>
   <MUGB_SettingsEnableNonGoblinGoblinGearMoodPenaltyLabel>비고블린의 고블린 장비 불쾌감</MUGB_SettingsEnableNonGoblinGoblinGearMoodPenaltyLabel>
   <MUGB_SettingsEnableNonGoblinGoblinGearMoodPenaltyDesc>끄면 비고블린이 고블린 장비를 착용할 때 받는 MUGB 전용 무드 불이익이 사라집니다. 바닐라 의류 생각은 유지됩니다.</MUGB_SettingsEnableNonGoblinGoblinGearMoodPenaltyDesc>
   <MUGB_SettingsNonGoblinGoblinWeaponWeightLabel>타 세력의 고블린 무기 사용률: {0}%</MUGB_SettingsNonGoblinGoblinWeaponWeightLabel>

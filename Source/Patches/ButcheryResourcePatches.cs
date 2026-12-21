@@ -21,6 +21,7 @@ namespace MUGB.Patches
             bool humanlike = innerPawn?.RaceProps?.Humanlike == true;
             bool goblinCookstationButchery = IsGoblinCookstationButchery(butcher);
             bool savorDisassembly = IsSavorHumanDisassembly(butcher);
+            bool crudeGoblinButchery = IsCrudeGoblinButchery(butcher);
             foreach (Thing product in originalProducts)
             {
                 // Humanlike corpses use MUGB humanlike bone instead of Medieval Overhaul's generic bone.
@@ -62,6 +63,18 @@ namespace MUGB.Patches
                 if (guts != null)
                 {
                     yield return guts;
+                }
+            }
+
+            // 한국어 의도: 고블린식 막도축은 바닐라 도축 산출에 내장 1개만 고정으로 더합니다.
+            if (crudeGoblinButchery && humanlike)
+            {
+                ThingDef gutDef = GoblinUtility.IsGoblin(innerPawn) ? MUGBDefOf.MUGB_Ggut : MUGBDefOf.MUGB_Hgut;
+                if (gutDef != null)
+                {
+                    Thing crudeGut = ThingMaker.MakeThing(gutDef);
+                    crudeGut.stackCount = 1;
+                    yield return crudeGut;
                 }
             }
 
@@ -127,6 +140,11 @@ namespace MUGB.Patches
             return recipeName == "ButcherCorpseFlesh" || recipeName == "MUGB_ButcherCorpseGoblinCookstation";
         }
 
+        private static bool IsCrudeGoblinButchery(Pawn butcher)
+        {
+            return butcher?.CurJob?.RecipeDef?.defName == CrudeGoblinButcheryInjector.RecipeDefName;
+        }
+
         private static bool IsSavorHumanDisassembly(Pawn butcher)
         {
             Job job = butcher?.CurJob;
@@ -168,6 +186,85 @@ namespace MUGB.Patches
         {
             return pawn?.RaceProps?.Humanlike == true
                 && pawn.health?.hediffSet?.GetNotMissingParts()?.Any(part => part.def == BodyPartDefOf.Head) == true;
+        }
+    }
+
+    // 한국어 의도: 고블린식 막도축을 '도축이 가능한 모든 작업대'에 붙입니다.
+    // 바닐라 도축 자리·도축대뿐 아니라 다른 모드 도축대도 잡도록, 인간형 시체를 받는 도축(Butchery) 레시피가
+    // 하나라도 달린 건물을 시작 시 찾아 recipeUsers에 추가합니다. 고블린 조리대는 이미 내장을 더 주므로 제외합니다.
+    // 레시피 목록만 바꾸므로 세이브에는 아무것도 저장되지 않습니다.
+    [StaticConstructorOnStartup]
+    public static class CrudeGoblinButcheryInjector
+    {
+        public const string RecipeDefName = "MUGB_CrudeGoblinButchery";
+
+        static CrudeGoblinButcheryInjector()
+        {
+            try
+            {
+                Inject();
+            }
+            catch (System.Exception ex)
+            {
+                Log.Error("[MUGB] Failed to add crude goblin butchery to butcher tables: " + ex);
+            }
+        }
+
+        private static void Inject()
+        {
+            RecipeDef crude = DefDatabase<RecipeDef>.GetNamedSilentFail(RecipeDefName);
+            ThingDef humanCorpse = ThingDefOf.Human?.race?.corpseDef;
+            if (crude == null || humanCorpse == null)
+            {
+                return;
+            }
+
+            List<ThingDef> targets = new List<ThingDef>();
+            List<ThingDef> inspected = new List<ThingDef>();
+            System.Reflection.FieldInfo cacheField = AccessTools.Field(typeof(ThingDef), "allRecipesCached");
+            foreach (ThingDef def in DefDatabase<ThingDef>.AllDefsListForReading)
+            {
+                if (def == null || def.category != ThingCategory.Building || def.defName == "MUGB_cookstation")
+                {
+                    continue;
+                }
+
+                // AllRecipes는 결과를 캐시하므로, 검사한 건물은 끝에 캐시를 비워 다른 모드가 나중에 붙이는 레시피도 보이게 합니다.
+                inspected.Add(def);
+                List<RecipeDef> recipes = def.AllRecipes;
+                if (recipes == null || recipes.Contains(crude))
+                {
+                    continue;
+                }
+
+                for (int i = 0; i < recipes.Count; i++)
+                {
+                    RecipeDef recipe = recipes[i];
+                    if (recipe?.specialProducts != null
+                        && recipe.specialProducts.Contains(SpecialProductType.Butchery)
+                        && recipe.fixedIngredientFilter != null
+                        && recipe.fixedIngredientFilter.Allows(humanCorpse))
+                    {
+                        targets.Add(def);
+                        break;
+                    }
+                }
+            }
+
+            if (targets.Count > 0)
+            {
+                if (crude.recipeUsers == null)
+                {
+                    crude.recipeUsers = new List<ThingDef>();
+                }
+
+                crude.recipeUsers.AddRange(targets);
+            }
+
+            foreach (ThingDef def in inspected)
+            {
+                cacheField?.SetValue(def, null);
+            }
         }
     }
 }

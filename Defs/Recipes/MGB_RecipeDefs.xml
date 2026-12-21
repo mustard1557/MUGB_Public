@@ -258,6 +258,44 @@
     </defaultIngredientFilter>
   </RecipeDef>
 
+  <!-- ko-KR 의도: 고블린식 막도축. 연구 없이 도축이 가능한 모든 작업대(바닐라·타 모드 포함)에서
+       인간형 시체를 바닐라 도축과 같은 산출에 내장 1개를 더해 해체합니다. 작업량은 바닐라(450)의 2배.
+       recipeUsers는 비워 두고 MUGB.CrudeGoblinButcheryInjector가 시작 시 도축 작업대에 자동으로 붙입니다.
+       고블린 조리대는 이미 내장을 더 주므로 제외합니다. -->
+  <RecipeDef ParentName="MUGB_GoblinButcheryBase">
+    <defName>MUGB_CrudeGoblinButchery</defName>
+    <label>crude goblin butchery</label>
+    <description>Hack apart a humanlike corpse the goblin way. It takes twice as long as normal butchery and gives the usual products, plus one extra gut.</description>
+    <jobString>Crudely butchering goblin-style.</jobString>
+    <workAmount>900</workAmount>
+    <uiIconThing>MUGB_Hgut</uiIconThing>
+    <displayPriority>4</displayPriority>
+    <ingredients Inherit="False">
+      <li>
+        <filter>
+          <categories>
+            <li>CorpsesHumanlike</li>
+          </categories>
+        </filter>
+        <count>1</count>
+      </li>
+    </ingredients>
+    <fixedIngredientFilter Inherit="False">
+      <categories>
+        <li>CorpsesHumanlike</li>
+      </categories>
+      <specialFiltersToDisallow>
+        <li>AllowRotten</li>
+      </specialFiltersToDisallow>
+      <disallowDoesntProduceMeat>true</disallowDoesntProduceMeat>
+    </fixedIngredientFilter>
+    <defaultIngredientFilter Inherit="False">
+      <categories>
+        <li>CorpsesHumanlike</li>
+      </categories>
+    </defaultIngredientFilter>
+  </RecipeDef>
+
   <RecipeDef>
     <defName>MUGB_ExtractVisceraFromCorpse</defName>
     <researchPrerequisite>MUGB_Research_Fleshcraft</researchPrerequisite>

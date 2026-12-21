@@ -1294,6 +1294,8 @@
 
   <ThingDef ParentName="MUGB_GoblinGunBase">
     <defName>MUGB_GoblinMusket</defName>
+    <!-- KO intent: 총병이 화승총을 더 자주 들게 한다. 무기 추첨은 비쌀수록 잘 뽑히므로 가격을 내리면 오히려 줄어든다. -->
+    <generateCommonality>2</generateCommonality>
     <relicChance>1</relicChance>
     <label>goblin matchlock</label>
     <description>A full-sized goblin matchlock with a fixed blade. It reloads slowly, but the ball hits far harder than its crude barrel deserves.</description>

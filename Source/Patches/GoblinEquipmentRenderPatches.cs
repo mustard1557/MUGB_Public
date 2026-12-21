@@ -121,6 +121,12 @@ namespace MUGB.Patches
             {
                 return !TryDrawSpecialStickAim(eq, drawLoc, specialAimAngle);
             }
+            if (!PoseAdjustmentsEnabled)
+            {
+                // 한국어 의도: 설정을 끄면 창 투척·돌격(대상 방향 필수)만 남기고 MUGB는 무기 그리기에서 완전히 빠집니다.
+                // 무기 각도는 Def의 equippedAngleOffset으로 바닐라와 다른 애니메이션 모드가 처리합니다.
+                return true;
+            }
             if (!YayoAnimationActive && IsRegularSpearMeleeAttack(eq, pawn))
             {
                 if (pawn.Rotation == Rot4.North)
@@ -139,14 +145,6 @@ namespace MUGB.Patches
                 return !TryDrawSpecialStickAim(eq, drawLoc, aimAngle, SpearMeleeThrustForwardOffset);
             }
             bool isAiming = hasSpecialAim || IsInAimingStance(pawn);
-            if (pawn?.Drafted == true
-                && !isAiming
-                && MUGBMod.Settings?.enableDraftedWeaponPoseOffsets == false)
-            {
-                // Only the custom drafted idle pose is optional. Attacks, spear thrusts,
-                // throws and charges have already taken their normal render paths above.
-                return true;
-            }
             if (pawn?.Drafted == true
                 && !isAiming
                 && eq is ThingWithComps equipment
@@ -244,9 +242,8 @@ namespace MUGB.Patches
                 }
             }
 
-            // Yayo already animates the weapon's attack position in the caller. Applying
-            // MUGB's normal aiming displacement as well makes ordinary attacks reach too far.
-            if (!YayoAnimationActive || !isAiming)
+            // 한국어 의도: 이 지점은 MUGB 원거리 무기만 도달합니다. Yayo의 사격 중 기울이기는
+            // GoblinWeaponPoseCompatPatches가 MUGB 원거리 무기에서 꺼 두므로, Yayo가 있어도 MUGB 조준 보정을 그대로 적용합니다.
             {
                 drawLoc += new Vector3(0f, 0f, ForwardOffsetFor(eq.def, isAiming)).RotatedBy(aimAngle);
 
@@ -304,7 +301,14 @@ namespace MUGB.Patches
             return true;
         }
 
-        private static bool IsMugbRangedWeapon(ThingDef def)
+        internal static bool PoseAdjustmentsEnabled => MUGBMod.Settings?.enableDraftedWeaponPoseOffsets != false;
+
+        internal static bool IsMugbPoseWeapon(ThingDef def)
+        {
+            return def != null && (IsMugbRangedWeapon(def) || IsMugbStickWeapon(def) || IsMugbMeleeWeapon(def));
+        }
+
+        internal static bool IsMugbRangedWeapon(ThingDef def)
         {
             for (int i = 0; i < MugbRangedWeaponDefNames.Length; i++)
             {

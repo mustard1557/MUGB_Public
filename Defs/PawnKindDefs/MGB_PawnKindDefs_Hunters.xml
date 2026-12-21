@@ -99,10 +99,6 @@
         <skill>Shooting</skill>
         <range>6~15</range>
       </li>
-      <li>
-        <skill>Animals</skill>
-        <range>0~5</range>
-      </li>
     </skills>
   </PawnKindDef>
 

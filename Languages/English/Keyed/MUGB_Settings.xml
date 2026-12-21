@@ -12,8 +12,8 @@
   <MUGB_SettingsSectionGrowth>Growth</MUGB_SettingsSectionGrowth>
   <MUGB_SettingsSectionBirthLimits>Birth limits</MUGB_SettingsSectionBirthLimits>
   <MUGB_SettingsOpenVisualTuning>Open visual tuning</MUGB_SettingsOpenVisualTuning>
-  <MUGB_SettingsEnableDraftedWeaponPoseOffsetsLabel>Use drafted goblin weapon pose adjustments</MUGB_SettingsEnableDraftedWeaponPoseOffsetsLabel>
-  <MUGB_SettingsEnableDraftedWeaponPoseOffsetsDesc>When disabled, drafted pawns at rest use vanilla weapon positioning. Attack poses, spear thrusts, throws and charges are unchanged.</MUGB_SettingsEnableDraftedWeaponPoseOffsetsDesc>
+  <MUGB_SettingsEnableDraftedWeaponPoseOffsetsLabel>Use goblin weapon pose adjustments</MUGB_SettingsEnableDraftedWeaponPoseOffsetsLabel>
+  <MUGB_SettingsEnableDraftedWeaponPoseOffsetsDesc>When disabled, MUGB stops adjusting goblin weapon position and angle entirely (drafted rest, aiming, attacks, spear thrusts), leaving them to vanilla or animation mods such as Yayo and Squishy. Only spear throws and charges keep pointing at the target. Turn this off if goblin weapons look wrong with an animation mod.</MUGB_SettingsEnableDraftedWeaponPoseOffsetsDesc>
   <MUGB_SettingsEnableNonGoblinGoblinGearMoodPenaltyLabel>Non-goblins dislike wearing goblin gear</MUGB_SettingsEnableNonGoblinGoblinGearMoodPenaltyLabel>
   <MUGB_SettingsEnableNonGoblinGoblinGearMoodPenaltyDesc>When disabled, the MUGB mood penalty for non-goblins wearing goblin gear is removed. Vanilla apparel thoughts are unchanged.</MUGB_SettingsEnableNonGoblinGoblinGearMoodPenaltyDesc>
   <MUGB_SettingsNonGoblinGoblinWeaponWeightLabel>Goblin weapons on other factions: {0}%</MUGB_SettingsNonGoblinGoblinWeaponWeightLabel>
