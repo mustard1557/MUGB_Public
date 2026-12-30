@@ -149,6 +149,10 @@
   <MUGB_TuningTokenEast>East</MUGB_TuningTokenEast>
   <MUGB_TuningTokenWest>West</MUGB_TuningTokenWest>
   <MUGB_SettingsCheatHeader>CHEAT MOD</MUGB_SettingsCheatHeader>
+  <MUGB_SettingsCreepJoinerHeader>Creepjoiners</MUGB_SettingsCreepJoinerHeader>
+  <MUGB_SettingsCreepJoinerGoblinFactionLabel>Goblin creepjoiner chance (goblin player faction): {0}%</MUGB_SettingsCreepJoinerGoblinFactionLabel>
+  <MUGB_SettingsCreepJoinerOtherFactionLabel>Goblin creepjoiner chance (other player factions): {0}%</MUGB_SettingsCreepJoinerOtherFactionLabel>
+  <MUGB_SettingsCreepJoinerDesc>Chance for a creepjoiner to arrive as a goblin. The first slider applies when you play the MUGB goblin faction, the second for any other faction. 0% turns this off. Only affects creepjoiners that arrive from now on.</MUGB_SettingsCreepJoinerDesc>
   <MUGB_SettingsToxicPheromoneDeathDaysLabel>Toxic pheromone death time: {0} days</MUGB_SettingsToxicPheromoneDeathDaysLabel>
   <MUGB_SettingsToxicPheromoneDeathDaysDesc>Days until death for a non-goblin who stays indoors in the same room as one strong toxic pheromone goblin. Several goblins halve this at most, outdoors or weak pheromones double it, and collapse adds one more day. Applies from now on; exposure already built up is kept. Default: 30 days. Weakening goblin pheromones lets slaves pile up, and that slave inflation can make the game less fun.</MUGB_SettingsToxicPheromoneDeathDaysDesc>
   <MUGB_DisableToxicPheromonesCheatLabel>Disable goblin toxic pheromones</MUGB_DisableToxicPheromonesCheatLabel>

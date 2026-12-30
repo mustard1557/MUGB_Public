@@ -592,6 +592,26 @@ namespace MUGB
                 SettingsDesc(listing, "MUGB_SettingsNewPrisonersAsMeatDesc".Translate());
             }
 
+            if (ModsConfig.AnomalyActive)
+            {
+                SettingsSectionHeader(listing, "MUGB_SettingsCreepJoinerHeader");
+                int oldGoblinFactionPercent = Settings.creepJoinerGoblinFactionPercent;
+                int oldOtherFactionPercent = Settings.creepJoinerOtherFactionPercent;
+                listing.Label("MUGB_SettingsCreepJoinerGoblinFactionLabel".Translate(Settings.creepJoinerGoblinFactionPercent));
+                Settings.creepJoinerGoblinFactionPercent = Mathf.RoundToInt(
+                    listing.Slider(Settings.creepJoinerGoblinFactionPercent, 0f, 100f) / 5f) * 5;
+                listing.Gap(6f);
+                listing.Label("MUGB_SettingsCreepJoinerOtherFactionLabel".Translate(Settings.creepJoinerOtherFactionPercent));
+                Settings.creepJoinerOtherFactionPercent = Mathf.RoundToInt(
+                    listing.Slider(Settings.creepJoinerOtherFactionPercent, 0f, 100f) / 5f) * 5;
+                SettingsDesc(listing, "MUGB_SettingsCreepJoinerDesc".Translate());
+                if (oldGoblinFactionPercent != Settings.creepJoinerGoblinFactionPercent
+                    || oldOtherFactionPercent != Settings.creepJoinerOtherFactionPercent)
+                {
+                    Settings.Write();
+                }
+            }
+
             SettingsSectionHeader(listing, "MUGB_SettingsCheatHeader");
             float oldToxicPheromoneDeathDays = Settings.toxicPheromoneDeathDays;
             listing.Label("MUGB_SettingsToxicPheromoneDeathDaysLabel".Translate(
@@ -3360,6 +3380,9 @@ namespace MUGB
         // 100이면 바닐라와 동일(= 이 기능 끔), 15면 고블린 무기가 나올 확률이 1/6 남짓입니다.
         // 자세한 배경은 Source/Patches/GoblinWeaponFactionLeakPatches.cs 를 보세요.
         public int nonGoblinGoblinWeaponWeightPercent = 15;
+        // 크립조이너가 고블린으로 바뀔 확률(%). 플레이어가 고블린 세력일 때와 그 외 세력일 때를 따로 둔다. 0이면 바뀌지 않는다.
+        public int creepJoinerGoblinFactionPercent = 80;
+        public int creepJoinerOtherFactionPercent = 10;
         public int pawnLossAdaptationPercent = 50;
         public int kimDeokPalPawnLossAdaptationPercent = 35;
         public int passingGroupFrequencyPercent = 110;
@@ -3499,6 +3522,10 @@ namespace MUGB
             Scribe_Values.Look(ref kimDeokPalPawnLossAdaptationPercent, "kimDeokPalPawnLossAdaptationPercent", 35);
             Scribe_Values.Look(ref nonGoblinGoblinWeaponWeightPercent, "nonGoblinGoblinWeaponWeightPercent", 15);
             nonGoblinGoblinWeaponWeightPercent = Mathf.Clamp(nonGoblinGoblinWeaponWeightPercent, 0, 100);
+            Scribe_Values.Look(ref creepJoinerGoblinFactionPercent, "creepJoinerGoblinFactionPercent", 80);
+            creepJoinerGoblinFactionPercent = Mathf.Clamp(creepJoinerGoblinFactionPercent, 0, 100);
+            Scribe_Values.Look(ref creepJoinerOtherFactionPercent, "creepJoinerOtherFactionPercent", 10);
+            creepJoinerOtherFactionPercent = Mathf.Clamp(creepJoinerOtherFactionPercent, 0, 100);
             Scribe_Values.Look(ref passingGroupFrequencyPercent, "passingGroupFrequencyPercent", 110);
             passingGroupFrequencyPercent = Mathf.Clamp(passingGroupFrequencyPercent, 0, 200);
             Scribe_Values.Look(ref roseKnightRaidPointsPercent, "roseKnightRaidPointsPercent", 80);

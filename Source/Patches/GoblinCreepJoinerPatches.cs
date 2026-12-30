@@ -21,8 +21,6 @@ namespace MUGB.Patches
     public static class CreepJoinerUtility_GoblinVariantPatch
     {
         private const string PlayerGoblinFactionDefName = "MUGB_PlayerGoblinFaction";
-        private const float GoblinPlayerFactionVariantChance = 0.80f;
-        private const float OtherPlayerFactionVariantChance = 0.10f;
         private const float HobgoblinChance = 0.20f;
 
         public static bool Prepare()
@@ -33,9 +31,10 @@ namespace MUGB.Patches
         public static void Postfix(CreepJoinerFormKindDef form, CreepJoinerBenefitDef benefit, Map map, ref Pawn __result)
         {
             Pawn pawn = __result;
-            float goblinVariantChance = IsGoblinPlayerFaction()
-                ? GoblinPlayerFactionVariantChance
-                : OtherPlayerFactionVariantChance;
+            // 확률은 모드 설정에서 조절한다. 0%면 크립조이너를 건드리지 않는다.
+            float goblinVariantChance = (IsGoblinPlayerFaction()
+                ? MUGBMod.Settings?.creepJoinerGoblinFactionPercent ?? 80
+                : MUGBMod.Settings?.creepJoinerOtherFactionPercent ?? 10) / 100f;
             if (pawn == null
                 || pawn.genes == null
                 || GoblinUtility.IsGoblin(pawn)
